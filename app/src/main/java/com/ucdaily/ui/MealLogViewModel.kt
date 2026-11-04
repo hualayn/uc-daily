@@ -372,10 +372,13 @@ class MealLogViewModel(application: Application) : AndroidViewModel(application)
             _uiState.update { cur ->
                 cur.copy(
                     todayMedTimes = todayTimes,
+                    // 列表"当天无数据"是空列表（非 null），?: 不会误触发；
+                    // 但 note 是单行可空结果，"新一天还没有感受"= null，
+                    // 若用 ?: 回退会把旧一天的感受留在界面上，故 followToday 时直接以查询结果为准
                     selectedDateSymptoms = symptoms ?: cur.selectedDateSymptoms,
                     selectedDateRecords = records ?: cur.selectedDateRecords,
                     selectedDateMeds = meds ?: cur.selectedDateMeds,
-                    selectedDateNote = note ?: cur.selectedDateNote
+                    selectedDateNote = if (followToday) note else cur.selectedDateNote
                 )
             }
             syncMedReminderNotification()
