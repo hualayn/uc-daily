@@ -200,6 +200,13 @@
     <string name="tolerance_sort_button">Ordenar por contagem</string>
     <string name="tolerance_sort_asc">Crescente (por contagem)</string>
     <string name="tolerance_sort_desc">Decrescente (por contagem)</string>
+    <!-- Página de ajuste rápido (buscar nome do alimento + tocar na categoria para mudar o estado) -->
+    <string name="tolerance_quick_title">Ajuste rápido</string>
+    <string name="tolerance_quick_search_placeholder">Buscar nome do alimento</string>
+    <string name="tolerance_quick_search">Buscar</string>
+    <string name="tolerance_quick_clear">Limpar</string>
+    <string name="tolerance_quick_no_result">Nenhum alimento encontrado</string>
+    <string name="tolerance_quick_hint">Toque em um alimento para reclassificá-lo; toque e segure para excluí-lo</string>
 
     <!-- ==================== Frases do início ==================== -->
     <string name="slogan_title">Frases do início</string>

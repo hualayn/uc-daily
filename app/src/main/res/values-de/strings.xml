@@ -200,6 +200,13 @@
     <string name="tolerance_sort_button">Nach Anzahl sortieren</string>
     <string name="tolerance_sort_asc">Aufsteigend (nach Anzahl)</string>
     <string name="tolerance_sort_desc">Absteigend (nach Anzahl)</string>
+    <!-- Schnell-Anpassung (Lebensmittelname suchen + Kategorie per Tippwechsel ändern) -->
+    <string name="tolerance_quick_title">Schnell anpassen</string>
+    <string name="tolerance_quick_search_placeholder">Lebensmittelname suchen</string>
+    <string name="tolerance_quick_search">Suchen</string>
+    <string name="tolerance_quick_clear">Löschen</string>
+    <string name="tolerance_quick_no_result">Keine passenden Lebensmittel gefunden</string>
+    <string name="tolerance_quick_hint">Lebensmittel antippen, um es umzuordnen; lange drücken, um es zu löschen</string>
 
     <!-- ==================== Start-Motto ==================== -->
     <string name="slogan_title">Start-Motto</string>

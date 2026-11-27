@@ -200,6 +200,13 @@
     <string name="tolerance_sort_button">فرز حسب العدد</string>
     <string name="tolerance_sort_asc">تصاعدي (حسب العدد)</string>
     <string name="tolerance_sort_desc">تنازلي (حسب العدد)</string>
+    <!-- صفحة الضبط السريع (بحث باسم الطعام + تغيير الحالة بنقرة على الفئة) -->
+    <string name="tolerance_quick_title">تعديل سريع</string>
+    <string name="tolerance_quick_search_placeholder">ابحث عن اسم الطعام</string>
+    <string name="tolerance_quick_search">بحث</string>
+    <string name="tolerance_quick_clear">مسح</string>
+    <string name="tolerance_quick_no_result">لا توجد أطعمة مطابقة</string>
+    <string name="tolerance_quick_hint">اضغط على وسم الطعام لتغيير فئته، واضغط مطولاً لحذفه</string>
 
     <!-- ==================== عبارات الرئيسية ==================== -->
     <string name="slogan_title">عبارات الرئيسية</string>

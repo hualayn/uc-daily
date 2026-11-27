@@ -200,6 +200,13 @@
     <string name="tolerance_sort_button">횟수별로 정렬</string>
     <string name="tolerance_sort_asc">오름차순 (횟수 기준)</string>
     <string name="tolerance_sort_desc">내림차순 (횟수 기준)</string>
+    <!-- 빠른 조정 페이지 (음식 이름 검색 + 카테고리 칩으로 상태 변경) -->
+    <string name="tolerance_quick_title">빠른 조정</string>
+    <string name="tolerance_quick_search_placeholder">음식 이름 검색</string>
+    <string name="tolerance_quick_search">검색</string>
+    <string name="tolerance_quick_clear">지우기</string>
+    <string name="tolerance_quick_no_result">일치하는 음식을 찾을 수 없습니다</string>
+    <string name="tolerance_quick_hint">태그를 눌러 범위를 변경하고, 길게 눌러 삭제하세요</string>
 
     <!-- ==================== 홈 문구 ==================== -->
     <string name="slogan_title">홈 문구</string>

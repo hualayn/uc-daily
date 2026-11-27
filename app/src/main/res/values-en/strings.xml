@@ -200,6 +200,13 @@
     <string name="tolerance_sort_button">One-tap sort by count</string>
     <string name="tolerance_sort_asc">Ascending by count</string>
     <string name="tolerance_sort_desc">Descending by count</string>
+    <!-- Quick edit page (search food name + tap a category chip to change state) -->
+    <string name="tolerance_quick_title">Quick Adjust</string>
+    <string name="tolerance_quick_search_placeholder">Search food name</string>
+    <string name="tolerance_quick_search">Search</string>
+    <string name="tolerance_quick_clear">Clear</string>
+    <string name="tolerance_quick_no_result">No matching foods found</string>
+    <string name="tolerance_quick_hint">Tap a food tag to change its category; long-press it to delete</string>
 
     <!-- ==================== Home slogans ==================== -->
     <string name="slogan_title">Home Slogans</string>

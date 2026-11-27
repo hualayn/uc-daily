@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -132,7 +133,9 @@ fun ToleranceScreen(
     onCycleTolerance: (String) -> Unit,
     onDeleteFood: (String) -> Unit,
     onMoveFood: (String, FoodTolerance, String?) -> Unit,
-    onSortSection: (FoodTolerance, Boolean) -> Unit
+    onSortSection: (FoodTolerance, Boolean) -> Unit,
+    /** 打开"快速调整"页（搜索定位食物 + 点食物标签弹出快捷按钮改状态/删除） */
+    onOpenQuickEdit: () -> Unit
 ) {
     /** 各分区的一键排序方向（null = 未排序过）——正向/逆向由按钮点击切换 */
     var sortDirections by remember { mutableStateOf<Map<FoodTolerance, SectionSort>>(emptyMap()) }
@@ -271,7 +274,7 @@ fun ToleranceScreen(
                 .fillMaxSize()
                 .padding(start = 16.dp, top = 16.dp, end = 16.dp)
         ) {
-            // 标题（风格与日常管理手册页一致：图标 + 标题、副标题、分隔线）
+            // 标题（风格与日常管理手册页一致：图标 + 标题、副标题、分隔线）；右侧为"快速调整"入口
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(text = "🥗", fontSize = 22.sp)
                 Spacer(modifier = Modifier.width(6.dp))
@@ -280,6 +283,8 @@ fun ToleranceScreen(
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
+                Spacer(modifier = Modifier.weight(1f))
+                QuickEditEntryButton(onClick = onOpenQuickEdit)
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -461,7 +466,7 @@ fun ToleranceScreen(
  * 行首/行内水平间距 [hSpacing]，行间垂直间距 [vSpacing]；行左对齐、行内顶对齐。
  */
 @Composable
-private fun TagFlowRow(
+internal fun TagFlowRow(
     modifier: Modifier = Modifier,
     hSpacing: Dp = 8.dp,
     vSpacing: Dp = 8.dp,
@@ -703,7 +708,7 @@ private fun FoodTagChip(
     //
     // 两个关键设计（均对照 Compose 1.7 源码验证）：
     // 1) 测量节点与动画节点分离：graphicsLayer 变化时框架会对该节点及其【后代】
-    //    重新派发 onGloballyPositioned（且 localToRoot 含祖先变换）——若在同一节点上
+    //    重新派发 onGloball yPositioned（且 localToRoot 含祖先变换）——若在同一节点上
     //    既动画又测位置，坐标会含动画偏移写回状态，每帧重启动画，形成自反馈震荡。
     //    因此：本节点只测位置（onGloballyPositioned，无 graphicsLayer），
     //    动画偏移放在【子】Box 的 graphicsLayer 上（该子节点无 positioned 回调）。
@@ -949,6 +954,42 @@ private fun DragOverlay(dragInfo: DragInfo?) {
                         ambientShadowColor = Color.Black
                         shape = floatShape
                     }
+            )
+        }
+    }
+}
+
+/**
+ * 耐受页标题栏右侧"快速调整"入口按钮：
+ * 搜索图标 + 文案的胶囊按钮（主色浅底），点击进入快速调整页
+ * （搜索定位食物 + 点食物标签弹出快捷按钮改状态/删除）。
+ */
+@Composable
+private fun QuickEditEntryButton(onClick: () -> Unit) {
+    val p = ucPalette()
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50.dp))
+            .background(p.primarySoft)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 10.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Search,
+                contentDescription = stringResource(R.string.tolerance_quick_search),
+                modifier = Modifier.size(13.dp),
+                tint = p.primaryText
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = stringResource(R.string.tolerance_quick_title),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = p.primaryText
             )
         }
     }

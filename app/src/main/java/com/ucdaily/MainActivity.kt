@@ -95,6 +95,7 @@ import com.ucdaily.ui.SettingsScreen
 import com.ucdaily.ui.ExportType
 import com.ucdaily.ui.RecordListScreen
 import com.ucdaily.ui.RecordOverlays
+import com.ucdaily.ui.ToleranceQuickScreen
 import com.ucdaily.ui.ToleranceScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -289,6 +290,8 @@ class MainActivity : ComponentActivity() {
                 ) {
                     var showQuickAdd by remember { mutableStateOf(false) }
                     var showExitDialog by remember { mutableStateOf(false) }
+                    /** 耐受页二级全屏页：快速调整（搜索定位食物 + 点类别芯片改状态） */
+                    var showToleranceQuick by remember { mutableStateOf(false) }
                     var showStats by remember { mutableStateOf(false) }
                     var showMedSettings by remember { mutableStateOf(false) }
                     var showHomeSlogans by remember { mutableStateOf(false) }
@@ -307,6 +310,7 @@ class MainActivity : ComponentActivity() {
                             state.isMedPanelOpen -> viewModel.cancelMedPanel()
                             state.isNotePanelOpen -> viewModel.cancelNotePanel()
                             recordListType != null -> recordListType = null
+                            showToleranceQuick -> showToleranceQuick = false
                             showStats -> showStats = false
                             showMedSettings -> showMedSettings = false
                             showHomeSlogans -> showHomeSlogans = false
@@ -487,7 +491,8 @@ class MainActivity : ComponentActivity() {
                                         },
                                         onSortSection = { tolerance, reverse ->
                                             viewModel.sortFoodTagsByCount(tolerance, reverse)
-                                        }
+                                        },
+                                        onOpenQuickEdit = { showToleranceQuick = true }
                                     )
                                 }
 
@@ -575,6 +580,21 @@ class MainActivity : ComponentActivity() {
                     }
 
                     // 我的页二级全屏页：统计信息 / 服药设置（覆盖底部导航，返回键关闭）
+                    // 耐受页二级全屏页：快速调整食物耐受类别（搜索定位 + 点标签弹快捷按钮改状态/删除，返回键关闭）
+                    if (showToleranceQuick) {
+                        FontScaledContent(scale = fontScale) {
+                            ToleranceQuickScreen(
+                                state = state,
+                                onSetTolerance = { name, tolerance ->
+                                    viewModel.setFoodTagTolerance(name, tolerance)
+                                },
+                                onDeleteFood = { name ->
+                                    viewModel.deleteFoodTag(name)
+                                },
+                                onBack = { showToleranceQuick = false }
+                            )
+                        }
+                    }
                     if (showStats) {
                         StatsScreen(
                             state = state,

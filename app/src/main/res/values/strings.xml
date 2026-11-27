@@ -230,6 +230,13 @@
     <string name="tolerance_sort_button">按次数一键排序</string>
     <string name="tolerance_sort_asc">正向排序（次数从少到多）</string>
     <string name="tolerance_sort_desc">逆向排序（次数从多到少）</string>
+    <!-- 快速调整页（搜索定位食物 + 点类别芯片改状态） -->
+    <string name="tolerance_quick_title">快速调整</string>
+    <string name="tolerance_quick_search_placeholder">搜索食物名称</string>
+    <string name="tolerance_quick_search">搜索</string>
+    <string name="tolerance_quick_clear">清除</string>
+    <string name="tolerance_quick_no_result">未找到匹配的食物</string>
+    <string name="tolerance_quick_hint">点食物标签弹类别快捷按钮；长按标签出 X 角标，点角标删除</string>
 
     <!-- ==================== 首页寄语 ==================== -->
     <string name="slogan_title">首页寄语</string>

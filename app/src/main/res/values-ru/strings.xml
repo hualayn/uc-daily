@@ -200,6 +200,13 @@
     <string name="tolerance_sort_button">Сортировка по числу</string>
     <string name="tolerance_sort_asc">По возрастанию (по числу)</string>
     <string name="tolerance_sort_desc">По убыванию (по числу)</string>
+    <!-- Страница быстрой настройки (поиск продукта + нажатие на категорию для смены состояния) -->
+    <string name="tolerance_quick_title">Быстрое изменение</string>
+    <string name="tolerance_quick_search_placeholder">Поиск по названию продукта</string>
+    <string name="tolerance_quick_search">Поиск</string>
+    <string name="tolerance_quick_clear">Очистить</string>
+    <string name="tolerance_quick_no_result">Ничего не найдено</string>
+    <string name="tolerance_quick_hint">Нажмите, чтобы сменить категорию; удерживайте, чтобы удалить</string>
 
     <!-- ==================== Девизы главной ==================== -->
     <string name="slogan_title">Девизы главной</string>

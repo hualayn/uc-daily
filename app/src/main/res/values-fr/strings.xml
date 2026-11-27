@@ -200,6 +200,13 @@
     <string name="tolerance_sort_button">Trier par nombre</string>
     <string name="tolerance_sort_asc">Croissant (par nombre)</string>
     <string name="tolerance_sort_desc">Décroissant (par nombre)</string>
+    <!-- Page d\'ajustement rapide (rechercher un aliment + toucher une catégorie pour changer l\'état) -->
+    <string name="tolerance_quick_title">Ajustement rapide</string>
+    <string name="tolerance_quick_search_placeholder">Rechercher un nom d\'aliment</string>
+    <string name="tolerance_quick_search">Rechercher</string>
+    <string name="tolerance_quick_clear">Effacer</string>
+    <string name="tolerance_quick_no_result">Aucun aliment trouvé</string>
+    <string name="tolerance_quick_hint">Touchez un aliment pour le reclasser ; appuyez longuement pour le supprimer</string>
 
     <!-- ==================== Messages d\'accueil ==================== -->
     <string name="slogan_title">Messages d\'accueil</string>

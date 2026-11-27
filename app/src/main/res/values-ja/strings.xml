@@ -200,6 +200,13 @@
     <string name="tolerance_sort_button">回数で並び替え</string>
     <string name="tolerance_sort_asc">昇順（回数が少ない順）</string>
     <string name="tolerance_sort_desc">降順（回数が多い順）</string>
+    <!-- かんたん調整ページ（食物名を検索 + カテゴリをタップで状態変更） -->
+    <string name="tolerance_quick_title">かんたん調整</string>
+    <string name="tolerance_quick_search_placeholder">食べ物名で検索</string>
+    <string name="tolerance_quick_search">検索</string>
+    <string name="tolerance_quick_clear">クリア</string>
+    <string name="tolerance_quick_no_result">一致する食物が見つかりません</string>
+    <string name="tolerance_quick_hint">タップで分類変更、長押しで削除</string>
 
     <!-- ==================== ホームのメッセージ ==================== -->
     <string name="slogan_title">ホームメッセージ</string>
