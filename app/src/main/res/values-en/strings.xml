@@ -160,7 +160,6 @@
     <string name="panel_add_meal">Add Meal</string>
     <string name="panel_edit_med">Edit Medication</string>
     <string name="panel_add_med">Add Medication</string>
-    <string name="panel_common_meds">Common medications</string>
     <string name="panel_med_name">Medication name</string>
     <string name="panel_med_name_hint">e.g. Mesalazine</string>
     <string name="panel_med_dose">Dose</string>

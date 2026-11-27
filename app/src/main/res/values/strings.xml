@@ -190,7 +190,6 @@
     <string name="panel_add_meal">添加饮食</string>
     <string name="panel_edit_med">编辑服药</string>
     <string name="panel_add_med">添加服药</string>
-    <string name="panel_common_meds">常用药物</string>
     <string name="panel_med_name">药物名称</string>
     <string name="panel_med_name_hint">如：美沙拉嗪</string>
     <string name="panel_med_dose">剂量</string>

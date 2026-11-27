@@ -17,6 +17,10 @@ const val AVATAR_GIRL = "girl"
 const val PREF_COMMON_MED_NAMES = "common_med_names"
 const val MAX_COMMON_MED_NAMES = 12
 
+/** 常用剂量列表：SharedPreferences 键（JSON 数组字符串）与最大条数 */
+const val PREF_COMMON_MED_DOSES = "common_med_doses"
+const val MAX_COMMON_MED_DOSES = 12
+
 /** 主题模式 / 字体大小 / 服药提醒时间：SharedPreferences 键（逗号分隔的 HH:mm 列表） */
 const val PREF_THEME_MODE = "theme_mode"
 const val PREF_FONT_SIZE = "font_size"
@@ -50,7 +54,7 @@ val MED_REMINDER_TIME_POOL = listOf("08:00", "12:00", "16:00", "20:00", "22:00",
 
 /**
  * 设置持久化（SharedPreferences：app_prefs）：
- * 昵称 / 头像 / 主题 / 字体 / 语言 / 首页寄语 / 服药提醒时间 / 常用药物。
+ * 昵称 / 头像 / 主题 / 字体 / 语言 / 首页寄语 / 服药提醒时间 / 常用药物 / 常用剂量。
  * ViewModel 只持有 UI 状态，所有设置读写委托到这里。
  */
 class AppSettingsStore(
@@ -173,6 +177,39 @@ class AppSettingsStore(
         if (name.isBlank() || name in current) return current
         val updated = (current + name).takeLast(MAX_COMMON_MED_NAMES)
         persistCommonMeds(updated)
+        return updated
+    }
+
+    // endregion
+
+    // region 常用剂量
+
+    /** 读取常用剂量：优先用户持久化列表（空列表 = 用户已清空）；未设置时由历史服药记录初始化 */
+    suspend fun loadCommonDoses(): List<String> {
+        val raw = prefs.getString(PREF_COMMON_MED_DOSES, null)
+        if (raw != null) {
+            return try {
+                val arr = JSONArray(raw)
+                (0 until arr.length()).map { arr.getString(it) }.filter { it.isNotBlank() }
+            } catch (e: Exception) {
+                emptyList()
+            }
+        }
+        val seeded = medDao.getRecentDoses()
+        if (seeded.isNotEmpty()) persistCommonDoses(seeded)
+        return seeded
+    }
+
+    /** 持久化常用剂量列表（JSON 数组字符串） */
+    fun persistCommonDoses(doses: List<String>) {
+        prefs.edit().putString(PREF_COMMON_MED_DOSES, JSONArray(doses).toString()).apply()
+    }
+
+    /** 保存服药后把剂量加入常用列表（去重、追加到末尾、最多保留 MAX_COMMON_MED_DOSES 个） */
+    fun addToCommonDoses(current: List<String>, dose: String): List<String> {
+        if (dose.isBlank() || dose in current) return current
+        val updated = (current + dose).takeLast(MAX_COMMON_MED_DOSES)
+        persistCommonDoses(updated)
         return updated
     }
 

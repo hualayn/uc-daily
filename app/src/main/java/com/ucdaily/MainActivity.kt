@@ -559,6 +559,7 @@ class MainActivity : ComponentActivity() {
                         onSaveMed = { viewModel.saveMed() },
                         onCancelMed = { viewModel.cancelMedPanel() },
                         onRemoveCommonMed = { viewModel.removeCommonMed(it) },
+                        onRemoveCommonDose = { viewModel.removeCommonDose(it) },
                         onNoteDraftChange = { viewModel.setNoteDraft(it) },
                         onSaveNote = { viewModel.saveNote() },
                         onCancelNote = { viewModel.cancelNotePanel() }

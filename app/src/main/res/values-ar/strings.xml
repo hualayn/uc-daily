@@ -160,7 +160,6 @@
     <string name="panel_add_meal">إضافة وجبة</string>
     <string name="panel_edit_med">تعديل الدواء</string>
     <string name="panel_add_med">إضافة دواء</string>
-    <string name="panel_common_meds">الأدوية الشائعة</string>
     <string name="panel_med_name">اسم الدواء</string>
     <string name="panel_med_name_hint">مثال: ميسالازين</string>
     <string name="panel_med_dose">الجرعة</string>

@@ -160,7 +160,6 @@
     <string name="panel_add_meal">식사 추가</string>
     <string name="panel_edit_med">복약 편집</string>
     <string name="panel_add_med">복약 추가</string>
-    <string name="panel_common_meds">자주 먹는 약</string>
     <string name="panel_med_name">약 이름</string>
     <string name="panel_med_name_hint">예: 메살라진</string>
     <string name="panel_med_dose">용량</string>

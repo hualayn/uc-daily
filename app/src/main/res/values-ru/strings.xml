@@ -160,7 +160,6 @@
     <string name="panel_add_meal">Добавить прием пищи</string>
     <string name="panel_edit_med">Изменить лекарство</string>
     <string name="panel_add_med">Добавить лекарство</string>
-    <string name="panel_common_meds">Частые лекарства</string>
     <string name="panel_med_name">Название лекарства</string>
     <string name="panel_med_name_hint">напр.: месалазин</string>
     <string name="panel_med_dose">Доза</string>

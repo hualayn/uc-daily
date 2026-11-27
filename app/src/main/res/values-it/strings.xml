@@ -160,7 +160,6 @@
     <string name="panel_add_meal">Aggiungi pasto</string>
     <string name="panel_edit_med">Modifica farmaco</string>
     <string name="panel_add_med">Aggiungi farmaco</string>
-    <string name="panel_common_meds">Farmaci comuni</string>
     <string name="panel_med_name">Nome del farmaco</string>
     <string name="panel_med_name_hint">es. Mesalazina</string>
     <string name="panel_med_dose">Dose</string>

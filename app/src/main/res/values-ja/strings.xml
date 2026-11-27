@@ -160,7 +160,6 @@
     <string name="panel_add_meal">食事を追加</string>
     <string name="panel_edit_med">服薬を編集</string>
     <string name="panel_add_med">服薬を追加</string>
-    <string name="panel_common_meds">よく使う薬</string>
     <string name="panel_med_name">薬の名前</string>
     <string name="panel_med_name_hint">例：メサラジン</string>
     <string name="panel_med_dose">用量</string>

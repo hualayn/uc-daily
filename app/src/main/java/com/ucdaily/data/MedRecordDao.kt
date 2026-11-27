@@ -38,6 +38,10 @@ interface MedRecordDao {
     @Query("SELECT DISTINCT name FROM med_records WHERE name != '' ORDER BY rowid DESC LIMIT 12")
     suspend fun getRecentNames(): List<String>
 
+    /** 最近用过的剂量（去重），供服药面板快捷选择 */
+    @Query("SELECT DISTINCT dose FROM med_records WHERE dose != '' ORDER BY rowid DESC LIMIT 12")
+    suspend fun getRecentDoses(): List<String>
+
     @Query("DELETE FROM med_records WHERE id = :id")
     suspend fun deleteById(id: Int)
 }

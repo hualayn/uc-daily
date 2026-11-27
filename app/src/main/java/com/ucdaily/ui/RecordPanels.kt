@@ -100,6 +100,7 @@ fun RecordOverlays(
     onSaveMed: () -> Unit,
     onCancelMed: () -> Unit,
     onRemoveCommonMed: (String) -> Unit,
+    onRemoveCommonDose: (String) -> Unit,
     onNoteDraftChange: (NoteDraft) -> Unit,
     onSaveNote: () -> Unit,
     onCancelNote: () -> Unit
@@ -133,7 +134,8 @@ fun RecordOverlays(
             onDraftChange = onMedDraftChange,
             onSave = onSaveMed,
             onCancel = onCancelMed,
-            onRemoveCommonMed = onRemoveCommonMed
+            onRemoveCommonMed = onRemoveCommonMed,
+            onRemoveCommonDose = onRemoveCommonDose
         )
 
         state.isNotePanelOpen -> NotePanel(
@@ -900,7 +902,7 @@ private fun AddRecordPanel(
     }
 }
 
-/** 服药记录面板：药名（含常用药快捷选择）+ 剂量 */
+/** 服药记录面板：药名 + 剂量（两栏输入框上方均带常用快捷标签，布局一致） */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MedRecordPanel(
@@ -908,7 +910,8 @@ private fun MedRecordPanel(
     onDraftChange: (MedDraft) -> Unit,
     onSave: () -> Unit,
     onCancel: () -> Unit,
-    onRemoveCommonMed: (String) -> Unit
+    onRemoveCommonMed: (String) -> Unit,
+    onRemoveCommonDose: (String) -> Unit
 ) {
     val draft = state.medDraft
     val isEditing = state.editingMedId != null
@@ -917,6 +920,8 @@ private fun MedRecordPanel(
     val dateText = panelDateText(state.selectedDate)
     /** 长按后显示删除角标的标签名（null = 无） */
     var editingMedName by remember { mutableStateOf<String?>(null) }
+    /** 长按后显示删除角标的剂量标签（null = 无） */
+    var editingDose by remember { mutableStateOf<String?>(null) }
 
     RecordSheet(
         title = if (isEditing) stringResource(R.string.panel_edit_med)
@@ -947,9 +952,11 @@ private fun MedRecordPanel(
             }
 
             Spacer(modifier = Modifier.height(20.dp))
+            SectionLabel(stringResource(R.string.panel_med_name))
+            Spacer(modifier = Modifier.height(8.dp))
+            // 常用药物快捷标签（药物名称输入框上方，与剂量标签同一布局）：点击填入药名，已选中再点一次清空；
+            // 长按显示删除角标移除标签（不影响已保存的服药记录）
             if (state.commonMedNames.isNotEmpty()) {
-                SectionLabel(stringResource(R.string.panel_common_meds))
-                Spacer(modifier = Modifier.height(8.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -976,11 +983,8 @@ private fun MedRecordPanel(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(10.dp))
             }
-
-            SectionLabel(stringResource(R.string.panel_med_name))
-            Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = draft.name,
                 onValueChange = { onDraftChange(draft.copy(name = it)) },
@@ -993,6 +997,37 @@ private fun MedRecordPanel(
             Spacer(modifier = Modifier.height(16.dp))
             SectionLabel(stringResource(R.string.panel_med_dose))
             Spacer(modifier = Modifier.height(8.dp))
+            // 常用剂量快捷标签（剂量输入框上方）：点击选中该剂量，再点一次取消；
+            // 长按显示删除角标移除标签（不影响已保存的服药记录）
+            if (state.commonDoses.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    state.commonDoses.forEach { dose ->
+                        CommonMedChip(
+                            name = dose,
+                            selected = draft.dose == dose,
+                            showDelete = editingDose == dose,
+                            onClick = {
+                                if (draft.dose == dose) {
+                                    // 已选中再点 = 取消选中，同时清除该标签的删除角标
+                                    if (editingDose == dose) editingDose = null
+                                    onDraftChange(draft.copy(dose = ""))
+                                } else {
+                                    onDraftChange(draft.copy(dose = dose))
+                                }
+                            },
+                            onLongClick = { editingDose = dose },
+                            onDelete = {
+                                editingDose = null
+                                onRemoveCommonDose(dose)
+                            }
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+            }
             OutlinedTextField(
                 value = draft.dose,
                 onValueChange = { onDraftChange(draft.copy(dose = it)) },
@@ -1007,7 +1042,7 @@ private fun MedRecordPanel(
 }
 
 /**
- * 常用药物快捷标签：点击选中该药名，已选中时再点一次取消选中（并清除其删除角标）；
+ * 常用快捷标签（常用药物 / 常用剂量共用）：点击选中该值，已选中时再点一次取消选中（并清除其删除角标）；
  * 长按在右上角显示删除角标，点击角标移除该标签（只移除快捷标签，不影响已保存的服药记录）。
  */
 @OptIn(ExperimentalFoundationApi::class)

@@ -160,7 +160,6 @@
     <string name="panel_add_meal">Ajouter un repas</string>
     <string name="panel_edit_med">Modifier le médicament</string>
     <string name="panel_add_med">Ajouter un médicament</string>
-    <string name="panel_common_meds">Médicaments courants</string>
     <string name="panel_med_name">Nom du médicament</string>
     <string name="panel_med_name_hint">ex. Mésalazine</string>
     <string name="panel_med_dose">Dose</string>

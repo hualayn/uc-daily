@@ -132,6 +132,8 @@ data class MealUiState(
     val foodTagCounts: Map<String, Int> = emptyMap(),
     /** 常用药物（用户可管理、持久化；首次由历史服药记录初始化；服药面板长按标签删除） */
     val commonMedNames: List<String> = emptyList(),
+    /** 常用剂量（用户可管理、持久化；首次由历史服药记录初始化；服药面板长按标签删除） */
+    val commonDoses: List<String> = emptyList(),
     /** 全屏查看的照片集（空 = 未打开），多张时左右滑动切换 */
     val fullscreenPhotos: List<String> = emptyList(),
     /** 当前显示照片在 fullscreenPhotos 中的下标 */
@@ -254,6 +256,7 @@ class MealLogViewModel(application: Application) : AndroidViewModel(application)
             val todayTimes = medDao.getByDate(_uiState.value.today.toString()).map { it.time }
             val foodTags = foodTagDao.getAll()
             val commonMeds = settingsStore.loadCommonMeds()
+            val commonDoses = settingsStore.loadCommonDoses()
             val nickname = settingsStore.loadNickname()
             val avatar = settingsStore.loadAvatar()
             val themeMode = settingsStore.loadThemeMode()
@@ -287,6 +290,7 @@ class MealLogViewModel(application: Application) : AndroidViewModel(application)
                     selectedDateNote = if (dateChanged) cur.selectedDateNote else note,
                     foodTags = foodTags,
                     commonMedNames = commonMeds,
+                    commonDoses = commonDoses,
                     nickname = nickname,
                     avatar = avatar,
                     themeMode = themeMode,
@@ -903,6 +907,7 @@ class MealLogViewModel(application: Application) : AndroidViewModel(application)
             val meds = medDao.getByDate(date.toString())
             val count = medDao.getCount()
             val common = settingsStore.addToCommonMeds(s.commonMedNames, d.name.trim())
+            val commonDoses = settingsStore.addToCommonDoses(s.commonDoses, d.dose.trim())
             _uiState.update { it.copy(
                 isMedPanelOpen = false,
                 editingMedId = null,
@@ -911,7 +916,8 @@ class MealLogViewModel(application: Application) : AndroidViewModel(application)
                 // 旧日期的 meds 不应覆盖，等新日期被选中时再加载
                 selectedDateMeds = if (date == it.selectedDate) meds else it.selectedDateMeds,
                 totalMedRecords = count,
-                commonMedNames = common
+                commonMedNames = common,
+                commonDoses = commonDoses
             ) }
             refreshMedStats()
         }
@@ -938,6 +944,17 @@ class MealLogViewModel(application: Application) : AndroidViewModel(application)
             if (updated.size == s.commonMedNames.size) return@launch
             settingsStore.persistCommonMeds(updated)
             _uiState.value = s.copy(commonMedNames = updated)
+        }
+    }
+
+    /** 删除常用剂量标签（只移除快捷标签，不影响已保存的服药记录） */
+    fun removeCommonDose(dose: String) {
+        viewModelScope.launch {
+            val s = _uiState.value
+            val updated = s.commonDoses.filterNot { it == dose }
+            if (updated.size == s.commonDoses.size) return@launch
+            settingsStore.persistCommonDoses(updated)
+            _uiState.value = s.copy(commonDoses = updated)
         }
     }
 
@@ -1036,6 +1053,19 @@ class MealLogViewModel(application: Application) : AndroidViewModel(application)
                     draft = if (shouldSelect) cur.draft.copy(tags = cur.draft.tags + trimmed) else cur.draft
                 )
             }
+        }
+    }
+
+    /**
+     * 直接设置食物耐受状态（「快速调整」页点类别芯片用；已是该状态则不写库）。
+     * 与 [cycleFoodTag] 不同：直接落点，不需要循环点击。
+     */
+    fun setFoodTagTolerance(name: String, tolerance: FoodTolerance) {
+        viewModelScope.launch {
+            val current = _uiState.value.foodTags.firstOrNull { it.name == name } ?: return@launch
+            if (FoodTolerance.fromValue(current.tolerance) == tolerance) return@launch
+            foodTagDao.setTolerance(name, tolerance.ordinal)
+            refreshFoodTags()
         }
     }
 
