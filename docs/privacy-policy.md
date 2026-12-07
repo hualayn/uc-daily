@@ -1,6 +1,6 @@
 # UC Daily (溃结日常记录) Privacy Policy
 
-> Version: V1.2.1 (matching the app version)
+> Version: V1.2.2 (matching the app version)
 > Effective date: December 8, 2026
 > Package name: com.ucdaily
 
@@ -139,7 +139,7 @@ The App is not directed at children under 14. Minors (14 and older) should use t
 ## 12. Updates to This Policy
 
 1. This policy is updated together with app releases; material changes will be announced on the app's "About" page and in the release notes.
-2. Current version: V1.2.1, effective December 8, 2026.
+2. Current version: V1.2.2, effective December 8, 2026.
 
 ## 13. Contact Us
 
