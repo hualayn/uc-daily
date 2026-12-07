@@ -708,7 +708,7 @@ private fun FoodTagChip(
     //
     // 两个关键设计（均对照 Compose 1.7 源码验证）：
     // 1) 测量节点与动画节点分离：graphicsLayer 变化时框架会对该节点及其【后代】
-    //    重新派发 onGloball yPositioned（且 localToRoot 含祖先变换）——若在同一节点上
+    //    重新派发 onGloball  yPositioned（且 localToRoot 含祖先变换）——若在同一节点上
     //    既动画又测位置，坐标会含动画偏移写回状态，每帧重启动画，形成自反馈震荡。
     //    因此：本节点只测位置（onGloballyPositioned，无 graphicsLayer），
     //    动画偏移放在【子】Box 的 graphicsLayer 上（该子节点无 positioned 回调）。
