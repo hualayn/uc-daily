@@ -11,6 +11,8 @@ Every day, log what you eat, your bowel movements, your medications, and how you
 > 📄 **简体中文版**：[README-cn.md](./README-cn.md)
 >
 > 📦 **APK download** (latest release, auto-built by GitHub Actions after each `v*` tag): [uc-daily.apk](https://github.com/hualayn/uc-daily/releases/latest/download/uc-daily.apk)
+>
+> 📋 **Privacy Policy**: [docs/privacy-policy.md](./docs/privacy-policy.md)（简体中文：[隐私政策](./docs/隐私政策.md)）
 
 ---
 

@@ -11,6 +11,8 @@
 > 📄 **English version**：[README.md](./README.md)
 >
 > 📦 **APK 下载**（最新 release，打 `v*` tag 后由 GitHub Actions 自动编译更新）：[uc-daily.apk](https://github.com/hualayn/uc-daily/releases/latest/download/uc-daily.apk)
+>
+> 📋 **隐私政策**：[docs/隐私政策.md](./docs/隐私政策.md)（English: [privacy policy](./docs/privacy-policy.md)）
 
 ---
 
