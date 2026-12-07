@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.SystemUpdateAlt
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.*
@@ -29,7 +30,7 @@ import com.ucdaily.R
 
 /**
  * 设置页（"我的→设置" 或 首页齿轮进入）：
- * 首页寄语 / 主题 / 字体大小 / 语言 / 软件更新 / 关于
+ * 首页寄语 / 主题 / 字体大小 / 语言 / 软件更新 / 关于 / 隐私政策
  */
 @Composable
 fun SettingsScreen(
@@ -45,6 +46,7 @@ fun SettingsScreen(
     var showFontSizeDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
+    var showPrivacyDialog by remember { mutableStateOf(false) }
 
     // 版本号：直接读构建时注入的 versionName（CI 按 tag 注入，本地默认 1.1.0，避免文案写死）
     val versionName = BuildConfig.VERSION_NAME
@@ -70,7 +72,7 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
         ) {
-            // 设置菜单卡（设计稿 .menu）：首页寄语 / 主题 / 字体大小 / 语言 / 软件更新 / 关于
+            // 设置菜单卡（设计稿 .menu）：首页寄语 / 主题 / 字体大小 / 语言 / 软件更新 / 关于 / 隐私政策
             val p = ucPalette()
             UcCard {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -141,6 +143,16 @@ fun SettingsScreen(
                         sub = stringResource(R.string.settings_menu_about_sub),
                         value = stringResource(R.string.profile_menu_about_trailing, versionName),
                         onClick = { showAboutDialog = true }
+                    )
+                    SettingsDivider()
+                    // 隐私政策：上架合规要求可随时查看，与首次运行弹窗同一份全文
+                    MenuItemRow(
+                        icon = Icons.Filled.PrivacyTip,
+                        iconBg = p.primarySoft,
+                        iconTint = p.primaryText,
+                        label = stringResource(R.string.profile_menu_privacy),
+                        sub = stringResource(R.string.settings_menu_privacy_sub),
+                        onClick = { showPrivacyDialog = true }
                     )
                 }
             }
@@ -269,6 +281,11 @@ fun SettingsScreen(
                 }
             }
         )
+    }
+
+    // 隐私政策全文（只读、可滚动）：与首次运行弹窗共用同一份文案
+    if (showPrivacyDialog) {
+        PrivacyPolicyDialog(onDismiss = { showPrivacyDialog = false })
     }
 }
 

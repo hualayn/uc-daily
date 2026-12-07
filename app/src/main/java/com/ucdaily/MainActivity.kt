@@ -87,6 +87,7 @@ import com.ucdaily.ui.FullscreenPhoto
 import com.ucdaily.ui.HomeSloganScreen
 import com.ucdaily.ui.MedSettingsScreen
 import com.ucdaily.ui.MealLogViewModel
+import com.ucdaily.ui.PrivacyConsentDialog
 import com.ucdaily.ui.StatsScreen
 import com.ucdaily.ui.ThemeMode
 import com.ucdaily.ui.UcDailyTheme
@@ -173,6 +174,33 @@ class MainActivity : ComponentActivity() {
     /** 恢复记录的结果状态（非 null 时弹出结果对话框） */
     private var restoreOutcome by mutableStateOf<RestoreUi?>(null)
 
+    /** 首次运行隐私政策弹窗的同意状态：
+     *  false = 尚未同意 → 先弹隐私政策弹窗，期间不请求任何权限、不发起更新检查 */
+    private var privacyAccepted by mutableStateOf(false)
+
+    /** 同意隐私政策后才执行的启动动作是否已跑过（只执行一次） */
+    private var postConsentStartupDone = false
+
+    /** 隐私政策"同意并继续"之后解锁的启动动作：
+     *  Android 13+ 通知权限请求 + Google Play Core 静默检查更新 */
+    private fun startAfterPrivacyConsent() {
+        if (postConsentStartupDone) return
+        postConsentStartupDone = true
+        // Android 13+：请求通知权限（服药提醒需要系统通知）
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        // 应用启动时静默检查 Google Play Core 更新（每次进程生命周期一次；
+        // 侧载版本检查失败会静默降级，不打扰用户）
+        lifecycleScope.launch {
+            delay(1500)
+            appUpdate.checkForUpdates()
+        }
+    }
+
     /** 读取所选 CSV 并交给 ViewModel 解析入库，完成后弹出结果 */
     private fun readRestoreFile(uri: Uri) {
         lifecycleScope.launch {
@@ -235,19 +263,10 @@ class MainActivity : ComponentActivity() {
         // 进入前台：首页打开期间未服药由右上角铃铛提醒，不发系统通知。
         // 必须在 ViewModel 首次同步（loadState → MedReminder.sync）之前设置
         MedReminder.setAppInForeground(true)
-        // Android 13+：首次启动请求通知权限（服药提醒需要系统通知）
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
-        ) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        // 应用启动时静默检查 Google Play Core 更新（每次进程生命周期一次；
-        // 侧载版本检查失败会静默降级，不打扰用户）
-        lifecycleScope.launch {
-            delay(1500)
-            appUpdate.checkForUpdates()
-        }
+        // 首次运行隐私政策弹窗（应用商店上架合规）：
+        // 未同意前不请求通知权限、不发起应用内更新检查；已同意则直接执行
+        privacyAccepted = PrivacyConsent.isAccepted(this)
+        if (privacyAccepted) startAfterPrivacyConsent()
         // 每次应用回到前台（变为可见）时检查是否已跨零点：
         // 后台期间进程可能被系统冻结/Doze/杀掉，ViewModel 里的零点定时器不一定触发；
         // 回到前台主动补查一次"今天"，保证日历选中日跟着新的一天走
@@ -288,6 +307,27 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
+                    // 首次运行：隐私政策弹窗（应用商店上架合规）。
+                    // 未同意前：主界面被弹窗模态遮挡，且不请求任何权限、不发起更新检查；
+                    // 点"不同意并退出"不记录为已同意，下次启动重新询问
+                    if (!privacyAccepted) {
+                        PrivacyConsentDialog(
+                            onAgree = {
+                                PrivacyConsent.accept(this@MainActivity)
+                                privacyAccepted = true
+                                // 同意后才解锁启动动作：通知权限 + 应用内更新检查
+                                startAfterPrivacyConsent()
+                            },
+                            onDecline = {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    R.string.privacy_declined_toast,
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                                finish()
+                            }
+                        )
+                    }
                     var showQuickAdd by remember { mutableStateOf(false) }
                     var showExitDialog by remember { mutableStateOf(false) }
                     /** 耐受页二级全屏页：快速调整（搜索定位食物 + 点类别芯片改状态） */
@@ -301,6 +341,9 @@ class MainActivity : ComponentActivity() {
 
                     // 系统返回键：逐层返回（退出确认 → 快捷菜单 → 全屏照片 → 各记录面板 → 非首页 Tab → 首页则弹退出确认）
                     BackHandler {
+                        // 隐私政策弹窗未同意时：返回由弹窗自行处理（= 不同意并退出），
+                        // 主界面不响应，避免在弹窗后面误弹退出确认
+                        if (!privacyAccepted) return@BackHandler
                         when {
                             showExitDialog -> showExitDialog = false
                             showQuickAdd -> showQuickAdd = false
