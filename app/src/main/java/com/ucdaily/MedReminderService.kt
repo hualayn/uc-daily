@@ -28,11 +28,17 @@ import java.time.ZoneId
  * 通知栏显示它，打扰用户；普通后台服务没有通知，满足"后台运行但不占通知栏"。
  *
  * 生命周期：
- * - [MedReminder.scheduleNext] 末尾统一启动（应用启动 / 改提醒时间 / 闹钟触发 / 开机），
- *   仅当今天还有未到点时间。Android 12+ 从受限后台（闹钟 / 开机广播）启动会被
- *   系统拒绝，仅记日志，不影响到点闹钟提醒。
+ * - [MedReminder.scheduleNext] 末尾统一启动（应用启动 / 改提醒时间 / 闹钟触发 / 开机，
+ *   且用户已开启并同意服药提醒），仅当今天还有未到点时间。Android 12+ 从受限后台
+ *   （闹钟 / 开机广播）启动会被系统拒绝，仅记日志，不影响到点闹钟提醒。
  * - 定时器依次覆盖今天剩余的每个提醒时间，每次到点检查后安排下一个
- * - 今天时间全部过完 → stopSelf；系统杀掉服务后 START_STICKY 自动重建并重排
+ * - 今天时间全部过完 → stopSelf
+ *
+ * 隐私合规（应用商店"自启动/关联启动"审查要求）：
+ * 必须返回 START_NOT_STICKY——应用被用户退出 / 系统杀掉后，系统不得重建本服务
+ * （重建 = 进程被系统拉起 = 未获用户同意的"自启动"，是 v1.2.0 被驳回的直接原因）。
+ * 到点提醒的可靠性由系统闹钟兜底（进程被杀也能触发，见 [MedReminder.scheduleNext]），
+ * 服务只是进程存活期间的准时性增强，被杀后不重建不影响提醒功能。
  */
 class MedReminderService : Service() {
     private val handler = Handler(Looper.getMainLooper())
@@ -46,7 +52,10 @@ class MedReminderService : Service() {
         // 普通后台服务：不发出任何通知
         Log.i(MedReminder.TAG, "后台提醒服务已启动")
         scheduleNextCheck()
-        return START_STICKY
+        // START_NOT_STICKY：应用被退出 / 进程被杀后系统不重建本服务——
+        // 重建会在无用户操作时拉起应用进程（"自启动"），违反应用商店隐私合规要求；
+        // 到点提醒由系统闹钟兜底，服务被杀不影响提醒（见类注释）
+        return START_NOT_STICKY
     }
 
     /** 安排今天下一个未到点提醒时间的检查；没有剩余时间则停止服务 */

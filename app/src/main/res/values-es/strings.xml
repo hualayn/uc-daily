@@ -294,6 +294,11 @@
     <string name="med_settings_change_time">Cambiar hora</string>
     <string name="med_settings_note">Al añadir o registrar retroactivamente un medicamento, se usa la hora actual por defecto.</string>
     <string name="med_settings_picker_title">Hora de toma n.° %1$d</string>
+    <string name="med_settings_reminder_switch">Recordatorios de medicación</string>
+    <string name="med_settings_reminder_switch_desc">Cuando está activado, la alarma del sistema despierta la app en las horas definidas para comprobar la toma y enviar una notificación de recordatorio; si la app no está en marcha, el sistema la inicia. Cuando está desactivado, nunca se inicia en segundo plano.</string>
+    <string name="med_reminder_consent_title">Se requiere su consentimiento para activar los recordatorios</string>
+    <string name="med_reminder_consent_message">Para avisarle a tiempo, cuando la app no está abierta, el sistema iniciará esta aplicación en cada una de las horas de recordatorio que haya definido, para comprobar la toma y enviar una notificación de recordatorio. Tras un reinicio del dispositivo (si los recordatorios están activados), se iniciará una vez para volver a registrar los recordatorios. Este es el único inicio en segundo plano de esta app; solo ocurre después de activar y aceptar los recordatorios, y puede desactivarlo en cualquier momento en esta página.</string>
+    <string name="med_reminder_consent_agree">Aceptar y activar</string>
 
     <!-- ==================== Exportación ==================== -->
     <string name="export_saved">%1$s guardado</string>

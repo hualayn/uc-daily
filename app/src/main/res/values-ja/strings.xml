@@ -294,6 +294,11 @@
     <string name="med_settings_change_time">時間を変更</string>
     <string name="med_settings_note">服薬を追加・遡って記録するときは、デフォルトで現在の時間が使われます。</string>
     <string name="med_settings_picker_title">第 %1$d 回の服薬時間</string>
+    <string name="med_settings_reminder_switch">服薬リマインダー</string>
+    <string name="med_settings_reminder_switch_desc">オンにすると、設定した時刻にシステムのアラームがアプリを起動し、服薬状況を確認してリマインダー通知を送ります。アプリが起動していない場合はシステムが起動します。オフにすると、バックグラウンドで自動起動しなくなります。</string>
+    <string name="med_reminder_consent_title">リマインダーをオンにするには同意が必要です</string>
+    <string name="med_reminder_consent_message">時間通りにリマインドするため、アプリが開いていない状態で、設定した各リマインダー時刻にシステムがこのアプリを起動し、服薬状況を確認してリマインダー通知を送ります。デバイスの再起動後（リマインダーがオンである場合）も、リマインダーを再登録するために一度起動します。これは本アプリ唯一のバックグラウンド自動起動であり、服薬リマインダーをオンにして同意した後にのみ発生し、このページからいつでもオフにできます。</string>
+    <string name="med_reminder_consent_agree">同意してオンにする</string>
 
     <!-- ==================== エクスポート ==================== -->
     <string name="export_saved">%1$s を保存しました</string>

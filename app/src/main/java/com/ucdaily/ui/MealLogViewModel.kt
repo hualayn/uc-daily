@@ -172,6 +172,9 @@ data class MealUiState(
     val homeSlogans: List<String> = emptyList(),
     /** 我的→服药设置：提醒时间（HH:mm 升序），列表长度 = 每天服药次数 */
     val medReminderTimes: List<String> = DEFAULT_MED_REMINDER_TIMES,
+    /** 我的→服药设置：服药提醒开关（隐私合规：默认关闭；开启并同意后才安排系统闹钟 /
+     *  启动后台服务 / 发送提醒通知，即应用唯一的后台自启动场景） */
+    val medReminderEnabled: Boolean = false,
     /** 全部排便记录（未去重；统计页算总量/分布用，symptomByDate 仍为每天最新一条） */
     val allSymptoms: List<DailySymptom> = emptyList(),
     /** 有感受记录的天数（统计页用） */
@@ -264,6 +267,7 @@ class MealLogViewModel(application: Application) : AndroidViewModel(application)
             val languageTag = settingsStore.loadLanguageTag()
             val homeSlogans = settingsStore.loadHomeSlogans()
             val medTimes = settingsStore.loadMedReminderTimes()
+            val medReminderEnabled = settingsStore.loadMedReminderEnabled()
             val noteDays = noteDao.getCount()
             val allMeals = dao.getAllRecordsDesc()
             val allMeds = medDao.getAllMedsDesc()
@@ -298,6 +302,7 @@ class MealLogViewModel(application: Application) : AndroidViewModel(application)
                     languageTag = languageTag,
                     homeSlogans = homeSlogans,
                     medReminderTimes = medTimes,
+                    medReminderEnabled = medReminderEnabled,
                     allSymptoms = allSymptoms,
                     totalNoteDays = noteDays,
                     allMeals = allMeals,
@@ -1247,6 +1252,19 @@ class MealLogViewModel(application: Application) : AndroidViewModel(application)
             current[index] = time
             applyMedReminderTimes(current)
         }
+    }
+
+    /**
+     * 打开 / 关闭服药提醒开关（隐私合规整改）：
+     * 开启 → 用户在"服药提醒"同意对话框明确同意后调用，安排各提醒时间的
+     * 系统闹钟并启动后台服务（此后到点才允许应用被系统唤醒 = 自启动）；
+     * 关闭 → MedReminder.cancelAll 清掉全部闹钟 / 停止服务 / 撤销通知，
+     * 应用此后不再发生任何后台自启动。
+     */
+    fun setMedReminderEnabled(enabled: Boolean) {
+        settingsStore.persistMedReminderEnabled(enabled)
+        _uiState.update { it.copy(medReminderEnabled = enabled) }
+        MedReminder.applyReminderEnabled(app, enabled)
     }
 
     /** 持久化提醒时间并同步 UI / 重新安排系统闹钟 / 刷新通知 */

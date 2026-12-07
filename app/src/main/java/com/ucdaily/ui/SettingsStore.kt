@@ -26,6 +26,9 @@ const val PREF_THEME_MODE = "theme_mode"
 const val PREF_FONT_SIZE = "font_size"
 const val PREF_MED_REMINDER_TIMES = "med_reminder_times"
 
+/** 服药提醒开关（隐私合规：默认关闭，用户明确同意开启后才允许安排闹钟/自启动） */
+const val PREF_MED_REMINDER_ENABLED = "med_reminder_enabled"
+
 /** 首页寄语横幅列表：SharedPreferences 键（JSON 数组字符串；空列表 = 首页回退轮播内置默认寄语） */
 const val PREF_HOME_SLOGANS = "home_slogans"
 
@@ -211,6 +214,19 @@ class AppSettingsStore(
         val updated = (current + dose).takeLast(MAX_COMMON_MED_DOSES)
         persistCommonDoses(updated)
         return updated
+    }
+
+    // endregion
+
+    // region 服药提醒
+
+    /** 读取服药提醒开关：默认**关闭**（隐私合规：未获用户同意的提醒 = 未明示的自启动） */
+    fun loadMedReminderEnabled(): Boolean =
+        prefs.getBoolean(PREF_MED_REMINDER_ENABLED, false)
+
+    /** 持久化服药提醒开关（开启前 UI 已展示同意对话框；关闭时 ViewModel 会清掉闹钟/服务/通知） */
+    fun persistMedReminderEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(PREF_MED_REMINDER_ENABLED, enabled).apply()
     }
 
     // endregion

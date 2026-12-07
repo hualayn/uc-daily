@@ -294,6 +294,11 @@
     <string name="med_settings_change_time">Change time</string>
     <string name="med_settings_note">When adding or backfilling a medication record, the current time is used by default.</string>
     <string name="med_settings_picker_title">Reminder time #%1$d</string>
+    <string name="med_settings_reminder_switch">Medication reminders</string>
+    <string name="med_settings_reminder_switch_desc">When on, the system alarm wakes the app at your set times to check your doses and send a reminder notification; if the app is not running, the system starts it. When off, it never starts in the background.</string>
+    <string name="med_reminder_consent_title">Consent needed to turn on reminders</string>
+    <string name="med_reminder_consent_message">For on-time reminders, when the app is not open, the system will start this app at each of your set reminder times to check your doses and send a reminder notification. After your device restarts (if reminders are on), it will also start once to re-register the reminders. This is the only background self-start scenario of this app; it only happens after you enable and consent to medication reminders, and you can turn it off on this page at any time.</string>
+    <string name="med_reminder_consent_agree">Agree and enable</string>
 
     <!-- ==================== Export ==================== -->
     <string name="export_saved">Saved %1$s</string>

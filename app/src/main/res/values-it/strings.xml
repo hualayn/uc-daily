@@ -294,6 +294,11 @@
     <string name="med_settings_change_time">Modifica ora</string>
     <string name="med_settings_note">Quando aggiungi o registri retroattivamente un farmaco, viene usata per impostazione predefinita l\'ora corrente.</string>
     <string name="med_settings_picker_title">Orario di assunzione n.° %1$d</string>
+    <string name="med_settings_reminder_switch">Promemoria farmaci</string>
+    <string name="med_settings_reminder_switch_desc">Se attivo, la sveglia di sistema attiva l\'app alle ore impostate per verificare l\'assunzione e inviare una notifica di promemoria; se l\'app non è in esecuzione, il sistema la avvia. Se disattivato, non si avvia mai in background.</string>
+    <string name="med_reminder_consent_title">Servono il tuo consenso per i promemoria</string>
+    <string name="med_reminder_consent_message">Per ricordare l\'assunzione a ora fissa, quando l\'app non è aperta, il sistema avvia questa app a ciascuna ora di promemoria da te impostata per verificare l\'assunzione e inviare una notifica di promemoria. Dopo un riavvio del dispositivo (se i promemoria sono attivi), si avvia una volta per reregistrare i promemoria. Questo è l\'unico avvio in background di questa app; avviene solo dopo aver attivato e acconsentito ai promemoria, e puoi disattivarlo in qualsiasi momento in questa pagina.</string>
+    <string name="med_reminder_consent_agree">Accetta e attiva</string>
 
     <!-- ==================== Esportazione ==================== -->
     <string name="export_saved">%1$s salvato</string>

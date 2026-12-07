@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.ucdaily.data.AppDatabase
 import com.ucdaily.ui.DEFAULT_MED_REMINDER_TIMES
+import com.ucdaily.ui.PREF_MED_REMINDER_ENABLED
 import com.ucdaily.ui.PREF_MED_REMINDER_TIMES
 import com.ucdaily.ui.timeToMinutes
 import kotlinx.coroutines.CoroutineScope
@@ -63,6 +64,14 @@ import java.time.ZoneId
  *    ② AlarmManager 普通闹钟（setAndAllowWhileIdle(RTC_WAKEUP)，无需任何权限）：
  *       到点系统唤醒设备并投递广播，进程被杀也能触发（系统拉起进程），
  *       接收器 goAsync 期间读库 + 发通知——进程被杀后到点提醒的保证
+ *  - 隐私合规（应用商店"自启动/关联启动"审查要求，v1.2.0 被驳回后整改）：
+ *    所有会拉起本应用进程的行为，都以"用户已开启服药提醒开关并明确同意"为前提：
+ *    ① 系统闹钟（[scheduleNext]）：仅在提醒开启时安排；到点系统唤醒应用是
+ *       本应用唯一允许的后台自启动场景（用户设定的提醒时间，每天最多 9 个）；
+ *    ② 后台服务（[startBackgroundService]）：仅在提醒开启时启动，且
+ *       START_NOT_STICKY——进程被杀 / 应用被退出后系统不重建（见 MedReminderService）；
+ *    ③ 开机广播（MedBootReceiver）：仅在提醒开启时重新注册闹钟；
+ *    ④ 提醒关闭时 [cancelAll]：清空全部闹钟、停止服务、撤销通知，此后不再自启动
  *  - 通知 id 单调递增并持久化（永不复用），保证：退后台换新 id 后角标必然重新显示、
  *    进程重建后不会误响铃、面板中最多只有一条本应用通知（角标按条累加，两条会翻倍）
  */
@@ -116,6 +125,57 @@ object MedReminder {
         notifyId += 1
         saveNotifyState(ctx)
         return notifyId
+    }
+
+    // endregion
+
+    // region 服药提醒开关（隐私合规：用户明确同意前，应用不安排任何会自启动的行为）
+
+    /**
+     * 用户是否已开启并同意服药提醒（SharedPreferences 持久化，**默认关闭**）。
+     * 仅当开启时，应用才会：安排系统闹钟（到点系统唤醒应用 = 唯一的自启动场景）、
+     * 启动后台提醒服务、发送提醒系统通知。关闭时 [cancelAll] 清掉全部。
+     * 开启入口：我的 → 服药设置 → "服药提醒"开关（打开前必须通过同意对话框确认）。
+     */
+    fun isReminderEnabled(ctx: Context): Boolean =
+        ctx.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+            .getBoolean(PREF_MED_REMINDER_ENABLED, false)
+
+    /**
+     * 应用提醒开关变化（用户已在 UI 上明确同意 / 明确关闭）：
+     * 开启 → 按设定时间重新安排系统闹钟并启动后台服务；
+     * 关闭 → [cancelAll]（清空闹钟、停止服务、撤销通知），此后不再发生自启动。
+     */
+    fun applyReminderEnabled(ctx: Context, enabled: Boolean) {
+        val app = ctx.applicationContext
+        if (enabled) {
+            scheduleNext(app)
+        } else {
+            cancelAll(app)
+        }
+    }
+
+    /**
+     * 清掉全部后台自启动行为（用户关闭服药提醒时调用）：
+     * 取消全部提醒闹钟槽位、停止后台提醒服务、撤销本应用全部通知（桌面角标随之清除）。
+     */
+    fun cancelAll(ctx: Context) {
+        val app = ctx.applicationContext
+        val am = app.getSystemService(AlarmManager::class.java)
+        for (slot in 0 until MAX_MED_TIMES) {
+            am.cancel(alarmPendingIntent(app, slot))
+        }
+        try {
+            app.stopService(Intent(app, MedReminderService::class.java))
+        } catch (e: Exception) {
+            Log.w(TAG, "停止后台提醒服务失败：$e")
+        }
+        val nm = NotificationManagerCompat.from(app)
+        nm.activeNotifications.forEach { nm.cancel(it.id) }
+        loadNotifyState(app)
+        lastPostedMissed = -1
+        saveNotifyState(app)
+        Log.i(TAG, "服药提醒已关闭：全部闹钟/后台服务/通知已清除")
     }
 
     // endregion
@@ -227,6 +287,13 @@ object MedReminder {
         withContext(Dispatchers.Main.immediate) {
             val app = ctx.applicationContext
             loadNotifyState(app)
+            // 隐私合规：提醒未开启时不发系统通知（首页铃铛为应用内提示，不受影响），
+            // 并撤掉可能残留的通知
+            if (!isReminderEnabled(app)) {
+                val nm0 = NotificationManagerCompat.from(app)
+                nm0.activeNotifications.forEach { nm0.cancel(it.id) }
+                return@withContext
+            }
             ensureChannel(app)
             val s = status(app)
             Log.i(TAG, "同步提醒：应服=[${s.dueTimes.joinToString("、")}] 已服=${s.taken} 未服=${s.missedCount}")
@@ -288,6 +355,8 @@ object MedReminder {
         withContext(Dispatchers.Main.immediate) {
             val app = ctx.applicationContext
             loadNotifyState(app)
+            // 隐私合规：提醒未开启时不刷新角标（角标是提醒通知的附属显示）
+            if (!isReminderEnabled(app)) return@withContext
             ensureChannel(app)
             val s = status(app)
             if (s.dueTimes.isEmpty() || !s.missing) return@withContext
@@ -409,6 +478,12 @@ object MedReminder {
         for (slot in 0 until MAX_MED_TIMES) {
             am.cancel(alarmPendingIntent(app, slot))
         }
+        // 隐私合规：用户未开启服药提醒（未获同意）时不安排任何闹钟——
+        // 不安排闹钟 = 应用不会在后台自启动；旧版本残留的闹钟也在此被清掉
+        if (!isReminderEnabled(app)) {
+            Log.i(TAG, "服药提醒未开启，不安排闹钟")
+            return
+        }
         val now = LocalDateTime.now()
         reminderTimes(app).forEachIndexed { slot, t ->
             val minutes = timeToMinutes(t) ?: return@forEachIndexed
@@ -455,12 +530,21 @@ class MedAlarmReceiver : BroadcastReceiver() {
     }
 }
 
-/** 系统重启后系统会清空待触发闹钟：重新注册服药提醒闹钟 */
+/**
+ * 系统重启后系统会清空待触发闹钟：重新注册服药提醒闹钟。
+ * 隐私合规：仅当用户已开启并同意服药提醒时才重注册（[MedReminder.scheduleNext]
+ * 内部已判定开关）；提醒关闭时收到本广播不做任何处理。
+ * 该开机自启场景已在"服药提醒"同意对话框与隐私政策中向用户明示。
+ */
 class MedBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action == Intent.ACTION_BOOT_COMPLETED) {
-            Log.i(MedReminder.TAG, "开机完成，重注册服药提醒闹钟")
-            MedReminder.scheduleNext(context.applicationContext)
+            if (MedReminder.isReminderEnabled(context)) {
+                Log.i(MedReminder.TAG, "开机完成，重注册服药提醒闹钟")
+                MedReminder.scheduleNext(context.applicationContext)
+            } else {
+                Log.i(MedReminder.TAG, "开机完成，服药提醒未开启，不注册闹钟")
+            }
         }
     }
 }

@@ -294,6 +294,11 @@
     <string name="med_settings_change_time">시간 수정</string>
     <string name="med_settings_note">복약을 추가하거나 소급 기록할 때 기본적으로 현재 시간을 사용합니다.</string>
     <string name="med_settings_picker_title">%1$d번째 복약 시간</string>
+    <string name="med_settings_reminder_switch">복약 리마인더</string>
+    <string name="med_settings_reminder_switch_desc">켜면 설정한 시간에 시스템 알람이 앱을 깨워 복용 상황을 확인하고 리마인더 알림을 보냅니다. 앱이 실행 중이지 않으면 시스템이 실행합니다. 끄면 백그라운드에서 자동 실행되지 않습니다.</string>
+    <string name="med_reminder_consent_title">리마인더를 켜려면 동의가 필요합니다</string>
+    <string name="med_reminder_consent_message">정확한 시간 리마인더를 위해, 앱이 닫혀 있는 동안 설정한 각 리마인더 시간에 시스템이 이 앱을 실행하여 복용 상황을 확인하고 리마인더 알림을 보냅니다. 기기 재부팅 후(리마인더가 켜져 있으면) 리마인더를 다시 등록하기 위해 한 번 실행됩니다. 이것은 이 앱의 유일한 백그라운드 자동 실행이며, 복약 리마인더를 켜고 동의한 후에만 발생하며 이 페이지에서 언제든지 끌 수 있습니다.</string>
+    <string name="med_reminder_consent_agree">동의하고 켜기</string>
 
     <!-- ==================== 내보내기 ==================== -->
     <string name="export_saved">%1$s 저장됨</string>

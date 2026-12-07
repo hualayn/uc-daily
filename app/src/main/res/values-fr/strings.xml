@@ -294,6 +294,11 @@
     <string name="med_settings_change_time">Modifier l\'heure</string>
     <string name="med_settings_note">Lors de l\'ajout ou de la saisie rétroactive d\'un médicament, l\'heure actuelle est utilisée par défaut.</string>
     <string name="med_settings_picker_title">Heure de prise n°%1$d</string>
+    <string name="med_settings_reminder_switch">"Rappels de médicaments"</string>
+    <string name="med_settings_reminder_switch_desc">"Quand activé, l'alarme système réveille l'application aux heures définies pour vérifier la prise et envoyer une notification de rappel ; si l'application n'est pas ouverte, le système la lance. Quand désactivé, elle ne démarre jamais en arrière-plan."</string>
+    <string name="med_reminder_consent_title">"Votre consentement est requis pour activer les rappels"</string>
+    <string name="med_reminder_consent_message">"Pour vous rappeler à l'heure, quand l'application n'est pas ouverte, le système lance cette application à chacune des heures de rappel que vous avez définies, pour vérifier la prise et envoyer une notification de rappel. Après un redémarrage de l'appareil (si les rappels sont activés), elle démarre une fois pour re-registrer les rappels. C'est le seul démarrage en arrière-plan de cette application ; il n'a lieu qu'après activation et consentement, et vous pouvez le désactiver à tout moment sur cette page."</string>
+    <string name="med_reminder_consent_agree">"Accepter et activer"</string>
 
     <!-- ==================== Export ==================== -->
     <string name="export_saved">%1$s enregistré</string>

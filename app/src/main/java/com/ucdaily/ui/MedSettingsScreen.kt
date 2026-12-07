@@ -38,9 +38,13 @@ fun MedSettingsScreen(
     state: MealUiState,
     onTimesChange: (Int) -> Unit,
     onTimeChange: (Int, String) -> Unit,
+    /** 服药提醒开关变化：true = 用户已在同意对话框明确同意（ViewModel 据此安排闹钟/服务） */
+    onReminderEnabledChange: (Boolean) -> Unit,
     onBack: () -> Unit
 ) {
     var pickerIndex by remember { mutableStateOf(-1) }
+    /** 打开开关后等待用户在同意对话框确认（未确认前开关不生效） */
+    var consentPending by remember { mutableStateOf(false) }
     val times = state.medReminderTimes
     val p = ucPalette()
 
@@ -61,7 +65,54 @@ fun MedSettingsScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
         ) {
-            // ① 每天服药次数（设计稿 .medcard：渐变底 + 标题/说明 + 半透明白色步进器）
+            // ① 服药提醒开关（隐私合规：应用后台自启动的唯一场景 = 服药提醒，
+            // 必须先向用户明示场景/目的/规则/必要性并获得明确同意，见同意对话框）
+            val switchShape = RoundedCornerShape(16.dp)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .softShadow(elevation = 2.dp, shape = switchShape)
+                    .clip(switchShape)
+                    .background(p.surface)
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.med_settings_reminder_switch),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = p.text,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = state.medReminderEnabled || consentPending,
+                            onCheckedChange = { checked ->
+                                if (checked) {
+                                    // 先弹同意对话框，用户明确同意后才真正开启
+                                    consentPending = true
+                                } else {
+                                    // 关闭：立即生效（清除闹钟 / 停止服务 / 撤销通知）
+                                    consentPending = false
+                                    onReminderEnabledChange(false)
+                                }
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.med_settings_reminder_switch_desc),
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // ② 每天服药次数（设计稿 .medcard：渐变底 + 标题/说明 + 半透明白色步进器）
             val heroShape = RoundedCornerShape(18.dp)
             Box(
                 modifier = Modifier
@@ -223,6 +274,28 @@ fun MedSettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { pickerIndex = -1 }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            }
+        )
+    }
+
+    // 自启动/关联启动合规：用户同意对话框（场景、目的、规则、必要性）
+    if (consentPending) {
+        AlertDialog(
+            onDismissRequest = { consentPending = false },
+            title = { Text(stringResource(R.string.med_reminder_consent_title)) },
+            text = { Text(stringResource(R.string.med_reminder_consent_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    consentPending = false
+                    onReminderEnabledChange(true)
+                }) {
+                    Text(stringResource(R.string.med_reminder_consent_agree))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { consentPending = false }) {
                     Text(stringResource(R.string.common_cancel))
                 }
             }

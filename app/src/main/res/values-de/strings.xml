@@ -294,6 +294,11 @@
     <string name="med_settings_change_time">Uhrzeit ändern</string>
     <string name="med_settings_note">Beim Hinzufügen oder nachträglichen Erfassen eines Medikaments wird standardmäßig die aktuelle Uhrzeit verwendet.</string>
     <string name="med_settings_picker_title">Erinnerungszeit Nr. %1$d</string>
+    <string name="med_settings_reminder_switch">Medikamenten-Erinnerungen</string>
+    <string name="med_settings_reminder_switch_desc">Wenn aktiviert, weckt der System-Alarm die App zu den gesetzten Zeiten, prüft die Einnahme und sendet eine Erinnerungsbenachrichtigung; läuft die App nicht, startet das System sie. Wenn deaktiviert, startet die App nie im Hintergrund.</string>
+    <string name="med_reminder_consent_title">Zustimmung erforderlich, um Erinnerungen zu aktivieren</string>
+    <string name="med_reminder_consent_message">Damit Sie pünktlich erinnert werden, startet das System, wenn die App nicht geöffnet ist, zu jeder Ihrer gesetzten Erinnerungszeiten diese App, um die Einnahme zu prüfen und eine Erinnerungsbenachrichtigung zu senden. Nach einem Neustart des Geräts (wenn Erinnerungen aktiviert sind) startet sie einmal, um die Erinnerungen neu zu registrieren. Dies ist der einzige Hintergrund-Autostart dieser App; er erfolgt nur nach Aktivierung und Zustimmung und kann auf dieser Seite jederzeit deaktiviert werden.</string>
+    <string name="med_reminder_consent_agree">Einverstanden und aktivieren</string>
 
     <!-- ==================== Export ==================== -->
     <string name="export_saved">%1$s gespeichert</string>

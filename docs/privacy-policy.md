@@ -1,7 +1,7 @@
 # UC Daily (溃结日常记录) Privacy Policy
 
-> Version: V1.2.0 (matching the app version)
-> Effective date: December 7, 2026
+> Version: V1.2.1 (matching the app version)
+> Effective date: December 8, 2026
 > Package name: com.ucdaily
 
 ## 1. Introduction
@@ -55,6 +55,7 @@ Nickname, avatar (generic / male / female), theme, font size, language, home-scr
 4. **No sharing, selling, or providing** any of your data to any third party;
 5. **No analytics, no ads, no crash reporting, no third-party data SDKs**;
 6. **The developer never touches your data**: we have no backend, no servers, and no remote diagnostics, and cannot view any record on your device.
+7. **No background self-start without consent**: by default the App performs no self-start or associated launch at all; only after you turn on "Medication reminders" and explicitly consent does the system start the App at your set reminder times, and once after a device reboot to re-register the reminders (see Section 6 for details).
 
 ## 4. The Only Exception: In-App Updates on Google Play
 
@@ -72,14 +73,34 @@ Apart from this, the App has no connection to any network service.
 | --- | --- | --- | --- |
 | Camera (CAMERA) | Photograph meals | Optional | You can still pick photos from the gallery |
 | Notifications (runtime permission on Android 13+) | Medication reminder notifications (persistent red status-bar icon / app badge) | Optional | No reminder notifications (the home-page bell red dot still works) |
-| Boot completed (RECEIVE_BOOT_COMPLETED; system permission, granted automatically at install, no separate consent) | Re-register medication reminder alarms after the device reboots | Declared by system | — |
+| Boot completed (RECEIVE_BOOT_COMPLETED; system permission, granted automatically at install, no separate consent) | Only re-registers medication reminder alarms after the device reboots when "Medication reminders" is on (you have consented); the App is not started when it is off | Declared by system | — |
 
 Notes:
 
 1. Picking photos uses the **system photo picker** with per-photo authorization; we request no permission to read your gallery and cannot see your other photos;
 2. Medication reminders use standard system alarms (`setAndAllowWhileIdle`); **no** exact-alarm or background-activity special permissions are needed.
 
-## 6. You Have Full Control Over Your Data
+## 6. Self-Start and Associated Launch
+
+**Scenarios**: the system may start the App without you opening it in exactly two cases:
+
+1. **Medication reminder alarms**: after you turn on "Medication reminders" and explicitly consent, at each reminder time you set (default 08:00 / 14:00 / 20:00, adjustable), the system wakes the App via a standard alarm to check your medication intake and send a reminder notification;
+2. **Re-registration after device reboot**: if "Medication reminders" is on when the device reboots, the App is started once after the reboot to re-register the reminder alarms.
+
+**Purpose**: to ensure medication reminders arrive on time and are never missed.
+
+**Rules**:
+
+1. The "Medication reminders" switch is **off by default**; the behavior above happens only after you turn it on in "Settings → Medication Settings" and explicitly consent;
+2. Whenever you turn the switch off, all registered reminder alarms, the background service, and reminder notifications are cancelled immediately, and the App no longer starts automatically in the background;
+3. Apart from these two cases, the App performs **no other** self-start or associated launch behavior (no process self-restart, no periodic background wake-ups);
+4. When the service is reclaimed by the system or the App is closed, it is **not** automatically recreated; reminders are guaranteed independently by the alarm mechanism.
+
+**Necessity**: Android requires apps to use the system alarm mechanism for on-time reminders, which is necessary to implement the on-time medication reminder feature. This behavior is triggered only by the "Medication reminders" feature that you explicitly enabled, and is not used for any other purpose. If you do not use this feature, the App is never started in the background.
+
+**Your control**: you can turn off the "Medication reminders" switch at any time in "Settings → Medication Settings"; once off, the behavior above does not occur.
+
+## 7. You Have Full Control Over Your Data
 
 | Right | How |
 | --- | --- |
@@ -89,7 +110,7 @@ Notes:
 | Move devices | Profile → Restore Records: pick a previously exported CSV file (photos must be backed up separately) |
 | Complete deletion | Uninstall the App: database, preferences, and photos are all deleted automatically |
 
-## 7. Sharing Data with Your Doctor
+## 8. Sharing Data with Your Doctor
 
 "Export Records" is the **only way** your data leaves your device, and it is entirely your decision (copy to clipboard, save a file, or send it to your doctor).
 
@@ -99,28 +120,28 @@ Please note that exported TXT/CSV files contain sensitive health information suc
 2. When sending via chat apps, be careful about the recipient's account;
 3. Delete exported files you no longer need.
 
-## 8. System Backups
+## 9. System Backups
 
 The App allows Android system backups. If your device has system-level backup enabled (e.g. vendor cloud backup, `adb backup`) and its policy includes app data, the App's data (database, photos, preferences) **may** be included in backups you configure yourself. This is behavior of the device system, determined by your device and its settings; the App does not initiate it. If you do not want app data in system backups, please review the relevant backup options in your device settings.
 
 To move your data to a new device, we recommend the built-in Export / Restore feature first.
 
-## 9. Protection of Minors
+## 10. Protection of Minors
 
 The App is not directed at children under 14. Minors (14 and older) should use the App only with parental consent and guidance; their data is likewise stored only on their own device, and parents/guardians can manage or delete it, for example by uninstalling the App.
 
-## 10. Medical Disclaimer
+## 11. Medical Disclaimer
 
 1. Activity scores (simplified UCDAI) and the daily-management handbook content are for self-monitoring and reference only, and **cannot** replace medical diagnosis, treatment, or follow-up;
 2. If your condition worsens or you experience persistent rectal bleeding, fever, or similar symptoms, seek medical attention immediately;
 3. Always follow your physician's instructions for medication; do not adjust doses or stop medication on your own.
 
-## 11. Updates to This Policy
+## 12. Updates to This Policy
 
 1. This policy is updated together with app releases; material changes will be announced on the app's "About" page and in the release notes.
-2. Current version: V1.2.0, effective December 7, 2026.
+2. Current version: V1.2.1, effective December 8, 2026.
 
-## 12. Contact Us
+## 13. Contact Us
 
 1. Project repositories:
    - GitHub: [github.com/hualayn/uc-daily](https://github.com/hualayn/uc-daily)

@@ -619,6 +619,8 @@ class MainActivity : ComponentActivity() {
                     if (showMedSettings) {
                         MedSettingsScreen(
                             state = state,
+                            // 服药提醒开关：开启时先弹出自启动合规同意对话框，用户同意后才会注册闹钟
+                            onReminderEnabledChange = { viewModel.setMedReminderEnabled(it) },
                             onTimesChange = { viewModel.setMedTimesPerDay(it) },
                             onTimeChange = { i, t -> viewModel.setMedReminderTime(i, t) },
                             onBack = { showMedSettings = false }

@@ -294,6 +294,11 @@
     <string name="med_settings_change_time">Alterar hora</string>
     <string name="med_settings_note">Ao adicionar ou registrar retroativamente um medicamento, a hora atual é usada por padrão.</string>
     <string name="med_settings_picker_title">Hora da dose n.° %1$d</string>
+    <string name="med_settings_reminder_switch">Lembretes de medicação</string>
+    <string name="med_settings_reminder_switch_desc">Quando ligado, o alarme do sistema desperta a app nas horas definidas para verificar a toma e enviar uma notificação de lembrete; se a app não estiver em execução, o sistema a inicia. Quando desligado, nunca inicia em segundo plano.</string>
+    <string name="med_reminder_consent_title">O seu consentimento é necessário para os lembretes</string>
+    <string name="med_reminder_consent_message">Para lembretes na hora certa, quando a app não está aberta, o sistema inicia esta aplicação em cada hora de lembrete que definiu, para verificar a toma e enviar uma notificação de lembrete. Após um reinício do dispositivo (se os lembretes estiverem ligados), inicia uma vez para voltar a registar os lembretes. Este é o único arranque em segundo plano desta app; só ocorre após ativar e aceitar os lembretes, e pode desligá-lo a qualquer momento nesta página.</string>
+    <string name="med_reminder_consent_agree">Aceitar e ativar</string>
 
     <!-- ==================== Exportação ==================== -->
     <string name="export_saved">%1$s salvo</string>
