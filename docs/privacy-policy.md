@@ -1,149 +1,55 @@
 # UC Daily (溃结日常记录) Privacy Policy
 
-> Version: V1.2.2 (matching the app version)
-> Effective date: December 8, 2026
+> Version: V1.2.3 (matching the app version)
+> Effective date: December 9, 2026
 > Package name: com.ucdaily
 
-## 1. Introduction
+## 1. Developer Information
 
-UC Daily (溃结日常记录, "the App") is a daily logging tool for people living with ulcerative colitis (UC). It helps you record meals, bowel movements, medications, and how you feel each day, for self-monitoring and follow-up visits.
+This app is developed and operated by Shanghai Xiaodian Network Technology Co., Ltd.
 
-We know that what you log in this app is **highly sensitive personal information** — your health condition, symptoms, and medications. From day one, the App has followed one core principle:
+Shanghai Xiaodian Network Technology Co., Ltd. is a capable network technology company currently growing rapidly. Its business covers multiple fields including technology services and development, software development, information system integration, industrial internet data services, and digital content production, and also extends to enterprise management consulting and the sale of software and hardware, with combined service capability from technology implementation to digital operations. As a relatively young technology company, Xiaodian Network operates with a lightweight team, committed to providing customers with comprehensive solutions covering technology consulting, system integration, and digital content.
 
-**All of your data stays on your own device. No accounts, no cloud, no network, no collection.**
+## 2. Our Core Principle
 
-This policy describes, accurately:
+UC Daily is a local record-keeping tool for people living with ulcerative colitis (UC). Your data stays entirely on your own device: no account, no cloud, no uploads, no collection of personal information. The developer has no backend and no server, and cannot access any data on your device.
 
-1. What information the App stores on your device, where it is stored, and why;
-2. What the App **never does** (no collection, no upload, no sale, no sharing);
-3. The rights you have over your data, and how to exercise them (edit, delete, export, restore, uninstall).
+## 3. Information We Store on Your Device (all of it entered or taken by you; stored locally only)
 
-The App has no account system and no servers. **The developer cannot access, view, or obtain any data on your device**, and we hold no personal information of yours at all.
-
-## 2. Information We Store on Your Device
-
-Everything below is created by you while using the App (typed in or photographed by you) and is stored **only locally on your device**. It never appears in any network request.
-
-### 2.1 Health records (sensitive personal information)
-
-| Record type | Content stored | Purpose |
-| --- | --- | --- |
-| Meal records | Meal type (breakfast / lunch / dinner / snack), photos, food tags, text notes | Reviewing "what I ate before the flare", statistics, food-tag reference counts |
-| Bowel records | Time, Bristol scale (1–7), blood, mucus, urgency, nocturnal diarrhea, abdominal pain score (0–10) and location, other discomfort | Automatic activity scoring (simplified UCDAI), calendar coloring, statistics |
-| Medication records | Medication name, dose, time | Medication tracking and missed-dose reminders |
-| Daily notes | One free-text entry per day | Bowel habits, sleep, mood, discomfort |
-| Food tolerance list | Food names, tolerance status (tolerable / try / intolerant), ordering | Maintaining your "safe / try / avoid" food lists |
-| Activity scores | Auto-computed from bowel records (0–8 points: remission / mild / moderate / severe) | Self-monitoring reference; not a substitute for medical diagnosis |
-
-These records are stored in a local database on your device (Room database `uc_daily_db`).
-
-### 2.2 Photos
-
-1. Meal photos come from the camera or your gallery (up to 9 per record).
-2. Photos picked from your gallery are **compressed to JPEG under 300KB** and copied into the app's private directory; your original photos are untouched.
-3. Photos are stored only in the **app-private directory** on your device and are automatically deleted when the App is uninstalled, with no residue.
-
-### 2.3 Preferences and settings
-
-Nickname, avatar (generic / male / female), theme, font size, language, home-screen slogan list, frequent-medication shortcut list, and medication reminder count and times. Stored only in a local preferences file on your device; deleted on uninstall.
+1) Health records (sensitive personal information): meal records (meal type, photos, food tags, notes), bowel records (time, Bristol stool form, blood in stool, mucus, abdominal pain scores, etc.), medication records (name, dose, time), daily notes, the food tolerance list, and the activity score calculated automatically from your bowel records; all stored in the local database (Room, uc_daily_db).
+2) Photos: photos taken with the camera or picked from your gallery are compressed and copied into the app's private directory; they stay on this device only and are removed automatically when you uninstall the app.
+3) Preferences: nickname, avatar, theme, font size, language, home slogans, common medications and doses, reminder times and reminder count — stored in a local preferences file.
 
 ## 3. What We Never Do
 
-1. **No account system**: no registration, no login, no identity verification, no collection of device identifiers;
-2. **No network requests**: the App declares no `INTERNET` permission; except for the Google Play in-app update described in Section 4, every feature works fully offline;
-3. **No collection or upload** of any personal information (health records, photos, or preferences);
-4. **No sharing, selling, or providing** any of your data to any third party;
-5. **No analytics, no ads, no crash reporting, no third-party data SDKs**;
-6. **The developer never touches your data**: we have no backend, no servers, and no remote diagnostics, and cannot view any record on your device.
-7. **No background self-start without consent**: by default the App performs no self-start or associated launch at all; only after you turn on "Medication reminders" and explicitly consent does the system start the App at your set reminder times, and once after a device reboot to re-register the reminders (see Section 6 for details).
+1) No account system: no sign-up, no sign-in, no device identifiers collected;
+2) No network requests other than the in-app update check of the Google Play build (this app does not hold the INTERNET permission);
+3) We do not collect, upload, share or sell any of your personal information;
+4) No ads, no analytics, no crash reporting, no third-party data SDKs.
 
-## 4. The Only Exception: In-App Updates on Google Play
+## 4. Permissions (all optional; declining does not affect core use)
 
-Only when the App is installed from Google Play:
+1) Camera: requested only when you tap the take-photo button, to capture meal photos;
+2) Notification (a runtime permission on Android 13 and above): requested only after your consent, used for medication reminder notifications and the app badge;
+3) Photo picking: uses the system photo picker and is granted one photo at a time; we never read the rest of your gallery;
+4) Boot completed: only if you have turned on medication reminders, the app re-registers its reminder alarms after a device restart (a system permission that needs no separate consent).
 
-1. The in-app update component (Google Play Core) silently checks at startup, and on manual check via "Profile → Settings → App Update", checks for and downloads **new versions of the App itself** through the **Google Play Store service**;
-2. This process transfers only the app package — **none of your records, photos, or preferences are transmitted**;
-3. Sideloaded (APK) versions do not perform in-app updates and make no network connection at all.
+## 6. Auto-Start and Related Start-Up
 
-Apart from this, the App has no connection to any network service.
+There are only two background start-up scenarios, and both require you to first enable and consent to medication reminders in Profile → Med Settings (the switch is off by default): (1) at each reminder time you set, the system alarm wakes the app to check your doses and send a reminder notification; (2) the app starts once after a device reboot to re-register the reminder alarms. Turning the switch off stops all of the above immediately. Apart from these two cases, the app never auto-starts or starts in the background in any other way.
 
-## 5. Permissions
+## 7. Control Over Your Data
 
-| Permission | Purpose | Required? | If denied |
-| --- | --- | --- | --- |
-| Camera (CAMERA) | Photograph meals | Optional | You can still pick photos from the gallery |
-| Notifications (runtime permission on Android 13+) | Medication reminder notifications (persistent red status-bar icon / app badge) | Optional | No reminder notifications (the home-page bell red dot still works) |
-| Boot completed (RECEIVE_BOOT_COMPLETED; system permission, granted automatically at install, no separate consent) | Only re-registers medication reminder alarms after the device reboots when "Medication reminders" is on (you have consented); the App is not started when it is off | Declared by system | — |
+You can view, edit and delete any record at any time inside the app; Profile → Export Records exports TXT / CSV by date range and type; Profile → Restore Records imports a CSV file you exported earlier; uninstalling the app permanently deletes the database, the preferences and the photos.
 
-Notes:
+## 8. System Backup and Minors
 
-1. Picking photos uses the **system photo picker** with per-photo authorization; we request no permission to read your gallery and cannot see your other photos;
-2. Medication reminders use standard system alarms (`setAndAllowWhileIdle`); **no** exact-alarm or background-activity special permissions are needed.
+This app allows Android system backups; whether app data is included is decided by your device and its backup policy, not initiated by the app. The app is not directed at children under 14 years of age.
 
-## 6. Self-Start and Associated Launch
+## 9. Medical Disclaimer
 
-**Scenarios**: the system may start the App without you opening it in exactly two cases:
+The activity score (simplified UCDAI) and the daily management guide are for self-monitoring and reference only; they do not replace diagnosis, treatment or follow-up by a doctor. Always follow your doctor's instructions regarding medication.
 
-1. **Medication reminder alarms**: after you turn on "Medication reminders" and explicitly consent, at each reminder time you set (default 08:00 / 14:00 / 20:00, adjustable), the system wakes the App via a standard alarm to check your medication intake and send a reminder notification;
-2. **Re-registration after device reboot**: if "Medication reminders" is on when the device reboots, the App is started once after the reboot to re-register the reminder alarms.
+## 10. Policy Updates and Contact
 
-**Purpose**: to ensure medication reminders arrive on time and are never missed.
-
-**Rules**:
-
-1. The "Medication reminders" switch is **off by default**; the behavior above happens only after you turn it on in "Settings → Medication Settings" and explicitly consent;
-2. Whenever you turn the switch off, all registered reminder alarms, the background service, and reminder notifications are cancelled immediately, and the App no longer starts automatically in the background;
-3. Apart from these two cases, the App performs **no other** self-start or associated launch behavior (no process self-restart, no periodic background wake-ups);
-4. When the service is reclaimed by the system or the App is closed, it is **not** automatically recreated; reminders are guaranteed independently by the alarm mechanism.
-
-**Necessity**: Android requires apps to use the system alarm mechanism for on-time reminders, which is necessary to implement the on-time medication reminder feature. This behavior is triggered only by the "Medication reminders" feature that you explicitly enabled, and is not used for any other purpose. If you do not use this feature, the App is never started in the background.
-
-**Your control**: you can turn off the "Medication reminders" switch at any time in "Settings → Medication Settings"; once off, the behavior above does not occur.
-
-## 7. You Have Full Control Over Your Data
-
-| Right | How |
-| --- | --- |
-| Access & edit | Tap any record card on Home → Edit |
-| Delete | Tap a record card on Home → Delete (with confirmation) |
-| Full export | Profile → Export Records: TXT/CSV by date range and type, to clipboard or file |
-| Move devices | Profile → Restore Records: pick a previously exported CSV file (photos must be backed up separately) |
-| Complete deletion | Uninstall the App: database, preferences, and photos are all deleted automatically |
-
-## 8. Sharing Data with Your Doctor
-
-"Export Records" is the **only way** your data leaves your device, and it is entirely your decision (copy to clipboard, save a file, or send it to your doctor).
-
-Please note that exported TXT/CSV files contain sensitive health information such as blood, abdominal pain, and medications:
-
-1. Before copying into another app, make sure the recipient is someone you trust (e.g. your treating physician);
-2. When sending via chat apps, be careful about the recipient's account;
-3. Delete exported files you no longer need.
-
-## 9. System Backups
-
-The App allows Android system backups. If your device has system-level backup enabled (e.g. vendor cloud backup, `adb backup`) and its policy includes app data, the App's data (database, photos, preferences) **may** be included in backups you configure yourself. This is behavior of the device system, determined by your device and its settings; the App does not initiate it. If you do not want app data in system backups, please review the relevant backup options in your device settings.
-
-To move your data to a new device, we recommend the built-in Export / Restore feature first.
-
-## 10. Protection of Minors
-
-The App is not directed at children under 14. Minors (14 and older) should use the App only with parental consent and guidance; their data is likewise stored only on their own device, and parents/guardians can manage or delete it, for example by uninstalling the App.
-
-## 11. Medical Disclaimer
-
-1. Activity scores (simplified UCDAI) and the daily-management handbook content are for self-monitoring and reference only, and **cannot** replace medical diagnosis, treatment, or follow-up;
-2. If your condition worsens or you experience persistent rectal bleeding, fever, or similar symptoms, seek medical attention immediately;
-3. Always follow your physician's instructions for medication; do not adjust doses or stop medication on your own.
-
-## 12. Updates to This Policy
-
-1. This policy is updated together with app releases; material changes will be announced on the app's "About" page and in the release notes.
-2. Current version: V1.2.2, effective December 8, 2026.
-
-## 13. Contact Us
-
-1. Project repositories:
-   - GitHub: [github.com/hualayn/uc-daily](https://github.com/hualayn/uc-daily)
-   - GitCode: [gitcode.com/hualayn/uc-daily](https://gitcode.com/hualayn/uc-daily)
-2. Questions or suggestions are welcome via the issue tracker of either repository.
+This policy is updated together with app releases. Developer: Shanghai Xiaodian Network Technology Co., Ltd. Project repositories: GitHub github.com/hualayn/uc-daily and GitCode gitcode.com/hualayn/uc-daily — please open an Issue there if you have any questions.
