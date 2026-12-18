@@ -1,6 +1,6 @@
 # UC Daily (溃结日常记录) Privacy Policy
 
-> Version: V1.2.3 (matching the app version)
+> Version: V1.2.4 (matching the app version)
 > Effective date: December 9, 2026
 > Package name: com.ucdaily
 

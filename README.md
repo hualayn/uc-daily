@@ -76,7 +76,7 @@ Four bottom tabs + a center raised **"+"** button (opens the quick-add panel fro
 
 - Avatar (default / male / female) and nickname (both editable)
 - Menu:
-  - **Statistics**: record days / meal count / bowel-movement days / medication count, activity-level distribution, food-tolerance distribution; tapping a count block opens the full-period record list for that type (year → month → day hierarchy)
+  - **Statistics**: record days / meal count / bowel-movement days / medication count, activity-level distribution, food-tolerance distribution; tapping a count block opens the full-period record list for that type (year → month → day hierarchy; meal records can be searched by food name)
   - **Medication settings**: set the daily reminder count and reminder times (drives the home-screen bell + system notification)
   - **Export records**: pick a date range + record types (meals / meds / bowel / notes), output as TXT / CSV (CSV also includes all food tolerance), save to clipboard or a file
   - **Restore records**: pick a CSV produced by "Export records" to restore daily records and food tolerance (identical rows on the same day are skipped automatically; daily notes are overwritten by date; food tags are added or updated by name)
@@ -151,7 +151,7 @@ app/src/main/java/com/ucdaily/
 │   ├── StatsScreen.kt           # Statistics page: record volume, activity-level distribution, food-tolerance distribution
 │   ├── MedSettingsScreen.kt     # Med settings page: reminder count, reminder times
 │   ├── RecordPanels.kt          # Global record panels: meal / bowel / med / note panels, fullscreen photo viewer
-│   ├── RecordListScreen.kt      # Record summary list: year → month → day hierarchy for a record type (opened from Statistics)
+│   ├── RecordListScreen.kt      # Record summary list: year → month → day hierarchy for a record type (opened from Statistics; meal records searchable by food name)
 │   ├── MealLogScreen.kt         # Shared components: meal / bowel record cards, export dialog, weekday / activity helpers
 │   ├── DesignSystem.kt          # Design system: palette, cards, buttons, badges, section headers, top bar
 │   └── Theme.kt                 # Blue color theme (light / dark)

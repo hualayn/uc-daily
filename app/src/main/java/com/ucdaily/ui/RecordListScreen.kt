@@ -4,15 +4,22 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -22,10 +29,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,6 +62,7 @@ import java.time.LocalDate
  *   日 = 完全展开到日期记录。
  * - 年 / 月行也可手动点击展开 / 收起；
  * - 日期组：虚线分隔 + 加粗日期头 + 左色条明细行。
+ * - 饮食记录页顶部搜索框：按食物标签名实时过滤（命中标签高亮、搜索时回到顶部）。
  */
 @Composable
 fun RecordListScreen(
@@ -65,9 +78,19 @@ fun RecordListScreen(
         ExportType.MED -> stringResource(R.string.list_title_med)
         ExportType.NOTE -> stringResource(R.string.list_title_note)
     }
-    // 全时段条数（顶栏右侧说明）
+    // 饮食记录搜索词（仅饮食页提供搜索）：按食物标签名实时过滤，空 = 不过滤
+    var query by remember(type) { mutableStateOf("") }
+    val keyword = query.trim()
+    // 搜索过滤后的饮食记录（搜索词为空 = 全部）
+    val meals = if (keyword.isEmpty()) {
+        state.allMeals
+    } else {
+        state.allMeals.filter { r -> r.tags.any { it.contains(keyword, ignoreCase = true) } }
+    }
+
+    // 全时段条数（顶栏右侧说明；饮食页搜索时 = 匹配条数）
     val totalCount = when (type) {
-        ExportType.MEAL -> state.allMeals.size
+        ExportType.MEAL -> meals.size
         ExportType.BOWEL -> state.allSymptoms.size
         ExportType.MED -> state.allMeds.size
         ExportType.NOTE -> state.allNotes.size
@@ -86,16 +109,39 @@ fun RecordListScreen(
             trailing = stringResource(R.string.list_all_time_count, totalCount)
         )
 
+        // 饮食记录搜索框（与耐受快速调整页同款样式）：图标 + 输入框 + 清除按钮
+        if (type == ExportType.MEAL && state.allMeals.isNotEmpty()) {
+            MealSearchBar(query = query, onQueryChange = { query = it })
+        }
+
         when (type) {
             ExportType.MEAL -> {
-                val groups = groupByDate(
-                    state.allMeals.sortedWith(
-                        compareByDescending<MealRecord> { it.date }.thenBy { it.time }
-                    ),
-                    { it.date }
-                )
-                RecordHierarchy(groups, stringResource(R.string.list_empty_meal)) { record ->
-                    MealRow(record) { onOpenPhotos(it) }
+                if (keyword.isNotEmpty() && meals.isEmpty()) {
+                    // 搜索无结果
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("🔍", style = MaterialTheme.typography.headlineMedium)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(R.string.list_meal_no_match),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                } else {
+                    val groups = groupByDate(
+                        meals.sortedWith(
+                            compareByDescending<MealRecord> { it.date }.thenBy { it.time }
+                        ),
+                        { it.date }
+                    )
+                    RecordHierarchy(groups, stringResource(R.string.list_empty_meal), keyword) { record ->
+                        MealRow(record, keyword) { onOpenPhotos(it) }
+                    }
                 }
             }
             ExportType.BOWEL -> {
@@ -122,6 +168,90 @@ fun RecordListScreen(
                     groupByDate(state.allNotes) { it.date },
                     stringResource(R.string.list_empty_note)
                 ) { NoteRow(it) }
+            }
+        }
+    }
+}
+
+/**
+ * 饮食记录搜索框（与耐受快速调整页同款样式）：搜索图标 + 输入框 + 清除按钮，
+ * 按食物标签名实时过滤饮食记录。
+ */
+@Composable
+private fun MealSearchBar(query: String, onQueryChange: (String) -> Unit) {
+    val p = ucPalette()
+    val focusRequester = remember { FocusRequester() }
+    val searchShape = RoundedCornerShape(14.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 10.dp)
+            .softShadow(elevation = 2.dp, shape = searchShape)
+            .clip(searchShape)
+            .background(p.surface)
+            .border(1.dp, p.ring, searchShape)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Search,
+                contentDescription = stringResource(R.string.tolerance_quick_search),
+                modifier = Modifier.size(18.dp),
+                tint = p.text2
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            BasicTextField(
+                value = query,
+                onValueChange = {
+                    onQueryChange(it)
+                    // 点清除按钮后再输入：保持键盘/焦点在输入框上
+                    focusRequester.requestFocus()
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(focusRequester)
+                    .padding(vertical = 13.dp),
+                singleLine = true,
+                cursorBrush = SolidColor(p.primary),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = p.text,
+                    fontSize = 14.sp
+                ),
+                // foundation 版 BasicTextField 无 placeholder 参数：
+                // 用 decorationBox 在文本为空时绘制占位提示
+                decorationBox = { innerTextField ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.list_meal_search_placeholder),
+                                fontSize = 14.sp,
+                                color = p.text2
+                            )
+                        }
+                        innerTextField()
+                    }
+                }
+            )
+            if (query.isNotEmpty()) {
+                // 清除按钮：清空搜索词（输入框保持焦点，可继续输入）
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.tolerance_quick_clear),
+                    modifier = Modifier
+                        .size(20.dp)
+                        .padding(2.dp)
+                        .clip(CircleShape)
+                        .background(p.surface2)
+                        .clickable {
+                            onQueryChange("")
+                            focusRequester.requestFocus()
+                        },
+                    tint = p.text2
+                )
             }
         }
     }
@@ -174,11 +304,13 @@ private sealed interface Node<T> {
 /**
  * 年 → 月 → 日 三级层级列表 + 底部悬浮层级切换框。
  * level：0 = 年（全收起）1 = 月（展开所有月份）2 = 日（完全展开），默认日（与旧版一致）。
+ * searchKeyword 非空时：搜索词变化滚回顶部（快速定位首个匹配）。
  */
 @Composable
 private fun <T> RecordHierarchy(
     groups: List<Pair<String, List<T>>>,
     emptyText: String,
+    searchKeyword: String = "",
     row: @Composable (T) -> Unit
 ) {
     val years = remember(groups) { buildHierarchy(groups) }
@@ -240,8 +372,14 @@ private fun <T> RecordHierarchy(
         }
     }
 
+    val listState = rememberLazyListState()
+    LaunchedEffect(searchKeyword) {
+        if (searchKeyword.isNotEmpty()) listState.animateScrollToItem(0)
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
             // 底部多留空间，避免最后一行被悬浮框挡住
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 80.dp),
@@ -473,6 +611,7 @@ private fun weekdayRes(dayOfWeekValue: Int): Int = when (dayOfWeekValue) {
 @Composable
 private fun MealRow(
     r: MealRecord,
+    keyword: String,
     onPhotoClick: (List<String>) -> Unit
 ) {
     val p = ucPalette()
@@ -506,11 +645,27 @@ private fun MealRow(
             }
         }
         if (r.tags.isNotEmpty()) {
-            Text(
-                text = r.tags.joinToString("、"),
-                fontSize = 11.sp,
-                color = p.text2
-            )
+            // 标签文本：命中搜索词的标签主色加粗高亮（未搜索时普通样式）
+            val tagText = buildAnnotatedString {
+                var start = 0
+                r.tags.forEachIndexed { i, tag ->
+                    if (i > 0) {
+                        append("、")
+                        start += 1
+                    }
+                    val matched = keyword.isNotEmpty() && tag.contains(keyword, ignoreCase = true)
+                    append(tag)
+                    if (matched) {
+                        addStyle(
+                            SpanStyle(color = p.primary, fontWeight = FontWeight.Bold),
+                            start,
+                            start + tag.length
+                        )
+                    }
+                    start += tag.length
+                }
+            }
+            Text(text = tagText, fontSize = 11.sp)
         }
         if (r.note.isNotBlank()) {
             Text(text = r.note, fontSize = 11.sp, color = p.text)
