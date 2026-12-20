@@ -93,3 +93,32 @@ jobs:
         with:
           files: uc-daily.apk
           generate_release_notes: true
+
+      # 自动发布到小米应用商店（《应用自动发布接口操作指南》pId=1134）：
+      # synchroType=1 更新包推送，只传最小 appInfo（appName/packageName/versionName/updateDesc），
+      # 不覆盖商店里人工维护的介绍/关键词/截图等内容；icon 必传（.ci/xiaomi-icon-512.png，
+      # 如与商店现有图标不一致请用商店同款 512 PNG 替换该文件）。
+      # 需在仓库 Settings → Secrets and variables → Actions 配置：
+      #   XIAOMI_DEV_USER       开发者站登录邮箱
+      #   XIAOMI_DEV_PRIVKEY    管理中心接口私钥（访问密码；重置私钥后需同步更新）
+      #   XIAOMI_DEV_PUBKEY_PEM 管理中心下载的公钥证书 PEM 全文（多行 secret）
+      # 可选 repository variable：XIAOMI_UPDATE_DESC（更新说明，缺省为 "vX.Y.Z 版本更新"）
+      - name: 发布到小米应用商店（自动发布接口）
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          XIAOMI_DEV_USER: ${{ secrets.XIAOMI_DEV_USER }}
+          XIAOMI_DEV_PRIVKEY: ${{ secrets.XIAOMI_DEV_PRIVKEY }}
+          XIAOMI_DEV_PUBKEY_PEM: ${{ secrets.XIAOMI_DEV_PUBKEY_PEM }}
+          XIAOMI_APK: uc-daily.apk
+          XIAOMI_ICON: .ci/xiaomi-icon-512.png
+          XIAOMI_APP_NAME: 溃结日常记录
+          XIAOMI_PKG: com.ucdaily
+          XIAOMI_VERSION_NAME: ${{ env.VERSION_NAME }}
+          XIAOMI_UPDATE_DESC: ${{ vars.XIAOMI_UPDATE_DESC }}
+        run: |
+          if [ -z "$XIAOMI_DEV_USER" ] || [ -z "$XIAOMI_DEV_PRIVKEY" ] || [ -z "$XIAOMI_DEV_PUBKEY_PEM" ]; then
+            echo "::warning::未配置小米自动发布密钥（XIAOMI_DEV_USER / XIAOMI_DEV_PRIVKEY / XIAOMI_DEV_PUBKEY_PEM），已跳过自动发布；可从 Release 下载 uc-daily.apk 手动上传"
+            exit 0
+          fi
+          python3 -m pip install --quiet pycryptodome cryptography requests
+          python3 .ci/xiaomi_publish.py push

@@ -14,9 +14,20 @@ android {
         applicationId = "com.ucdaily"
         minSdk = 26
         targetSdk = 35
-        // 版本号可由 -PVERSION_CODE / -PVERSION_NAME 覆盖（GitHub Actions 按 tag 注入），本地构建用默认值
-        versionCode = (project.findProperty("VERSION_CODE") as? String)?.toIntOrNull() ?: 1
-        versionName = (project.findProperty("VERSION_NAME") as? String) ?: "1.2.4"
+        // 版本号：CI 按 tag 注入 -PVERSION_CODE / -PVERSION_NAME；本地构建未传参时
+        // versionCode 由 versionName 自动推导（major*10000 + minor*100 + patch）。
+        // 重要：应用商店客户端按 versionCode 判断"是否需要更新"，不比较 versionName。
+        // 历史上本地构建不传参导致所有上传包 versionCode=1，商店认为 1.2.1→1.2.4
+        // 版本号相同，因此不显示"更新"按钮、不触发自动更新。此处保证任何构建方式
+        // 产出的 versionCode 都随版本严格递增。
+        val localVersionName = (project.findProperty("VERSION_NAME") as? String) ?: "1.2.5"
+        versionName = localVersionName
+        versionCode = (project.findProperty("VERSION_CODE") as? String)?.toIntOrNull()
+            ?: localVersionName.split(".").let { p ->
+                (p.getOrNull(0)?.toIntOrNull() ?: 0) * 10000 +
+                    (p.getOrNull(1)?.toIntOrNull() ?: 0) * 100 +
+                    (p.getOrNull(2)?.toIntOrNull() ?: 0)
+            }
     }
 
     buildFeatures {
@@ -112,8 +123,4 @@ dependencies {
 
     // Material 扩展图标（含男生/女生头像图标 Man / Woman）
     implementation("androidx.compose.material:material-icons-extended")
-
-    // Google Play Core：应用内更新（多国语言版本随 AAB 通过 Play 分发，
-    // 应用内 Flexible 更新；"我的 → 软件更新"手动检查）
-    implementation("com.google.android.play:app-update:2.1.0")
 }
