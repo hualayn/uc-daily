@@ -13,7 +13,7 @@ import java.util.Locale
  * - 切换语言后调用 Activity.recreate() 即时生效。
  *
  * 说明：语言包随 AAB 打包，通过 Google Play 的"仅下发与用户相关的语言"能力
- * 按设备语言分发；新版本（含新语言）通过 Google Play Core 应用内更新下发。
+ * 按设备语言分发；新版本（含新语言）由各应用商店渠道下发更新。
  */
 object AppLocale {
     const val PREFS_NAME = "app_prefs"

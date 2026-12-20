@@ -1,7 +1,5 @@
 # UC Daily (溃结日常记录) Privacy Policy
 
-> Version: V1.2.4 (matching the app version)
-> Effective date: December 9, 2026
 > Package name: com.ucdaily
 
 ## 1. Developer Information
@@ -23,7 +21,7 @@ UC Daily is a local record-keeping tool for people living with ulcerative coliti
 ## 3. What We Never Do
 
 1) No account system: no sign-up, no sign-in, no device identifiers collected;
-2) No network requests other than the in-app update check of the Google Play build (this app does not hold the INTERNET permission);
+2) No network requests of any kind (the app holds no INTERNET permission and performs no in-app update check);
 3) We do not collect, upload, share or sell any of your personal information;
 4) No ads, no analytics, no crash reporting, no third-party data SDKs.
 
@@ -53,3 +51,5 @@ The activity score (simplified UCDAI) and the daily management guide are for sel
 ## 10. Policy Updates and Contact
 
 This policy is updated together with app releases. Developer: Shanghai Xiaodian Network Technology Co., Ltd. Project repositories: GitHub github.com/hualayn/uc-daily and GitCode gitcode.com/hualayn/uc-daily — please open an Issue there if you have any questions.
+
+Last effective date of this policy: December 20, 2026

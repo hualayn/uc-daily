@@ -80,7 +80,7 @@ Four bottom tabs + a center raised **"+"** button (opens the quick-add panel fro
   - **Medication settings**: set the daily reminder count and reminder times (drives the home-screen bell + system notification)
   - **Export records**: pick a date range + record types (meals / meds / bowel / notes), output as TXT / CSV (CSV also includes all food tolerance), save to clipboard or a file
   - **Restore records**: pick a CSV produced by "Export records" to restore daily records and food tolerance (identical rows on the same day are skipped automatically; daily notes are overwritten by date; food tags are added or updated by name)
-  - **Settings**: sub-page with **Home Slogans** (manage the welcome-card carousel list: edit / add / delete / restore the built-in 8) · **Theme** (light / dark / follow system) · **Font Size** · **Language** (12 options, switches instantly — see "Multilingual") · **App Update** (Google Play Core, see "Multilingual") · **About**
+  - **Settings**: sub-page with **Home Slogans** (manage the welcome-card carousel list: edit / add / delete / restore the built-in 8) · **Theme** (light / dark / follow system) · **Font Size** · **Language** (12 options, switches instantly — see "Multilingual") · **App Update** (opens the store page via `market://`, see "Multilingual") · **About**
 
 ## Features
 
@@ -96,7 +96,7 @@ Four bottom tabs + a center raised **"+"** button (opens the quick-add panel fro
 - **Date backfill**: tap any date in the home week / full-month calendar to view or backfill that day's records
 - **Theme**: light / dark / follow system (switch under "Profile → Settings → Theme")
 - **Multilingual**: follows the system language by default; you can manually switch between 12 options under "Profile → Settings → Language" (follow system / 简体中文 / English / 日本語 / 한국어 / Français / Deutsch / Italiano / Español / Português / Русский / العربية). The UI, the medication-reminder notification and its channel description follow the selected language; Arabic automatically enables RTL layout
-- **In-app updates**: integrated Google Play Core (app-update 2.x) Flexible in-app updates — a silent check at startup, plus a manual check under "Profile → Settings → App Update"; when a new version is found: "Update now" → background download → "Restart now" to apply
+- **App update entry**: "Profile → Settings → App Update" opens this app's store detail page via the native Android `market://` intent (fallbacks: Xiaomi web store, GitHub releases). The app itself holds **no INTERNET permission** — the store decides and shows "Update" whenever a newer version is on shelf.
 
 ## Tech Stack
 
@@ -105,13 +105,13 @@ Four bottom tabs + a center raised **"+"** button (opens the quick-add panel fro
 - **Room** 2.7.1 (local SQLite, fresh database schema, version 1)
 - **Coil** 2.7.0 (image loading)
 - **MVVM** architecture (ViewModel + StateFlow)
-- **Google Play Core** (`com.google.android.play:app-update:2.1.0`): Flexible in-app updates (delivers new versions of the multilingual app)
 
 ## Multilingual
 
 - **String resources**: all UI copy lives in `app/src/main/res/values*/strings.xml` (Simplified Chinese by default + 10 locale directories: `values-en` / `values-ja` / `values-ko` / `values-fr` / `values-de` / `values-it` / `values-es` / `values-pt` / `values-ru` / `values-ar`). Code reads them via `stringResource(R.string.x)` / `context.getString(...)`; enum/list labels (meal types, tolerance states, Bristol scale, bleeding, pain location, activity level, theme, font size, weekdays, etc.) are defined as `@StringRes` resource ids.
 - **Language switching**: `AppLocale` (`app/src/main/java/com/ucdaily/AppLocale.kt`) owns the language options and persistence (SharedPreferences `app_prefs / app_language`, default "follow system"); `UcDailyApp` and `MainActivity` wrap the base context with the selected locale in `attachBaseContext`, and `Activity.recreate()` applies the change instantly. The application-level locale ensures even background reminders (alarm / boot receiver / service) use the selected language.
-- **Delivery via Google Play Core**: language resources ship inside the App Bundle (AAB) and Google Play delivers only the languages relevant to each user ("deliver languages relevant to the user" is enabled in Play Console), so users never download extra language packs. New versions (with new languages / features) are pushed through Google Play and can be installed in-app via Play Core (silent check at startup + manual check under "Profile → Settings → App Update" → background download → restart to apply). Note: in-app updates only work for builds installed from Google Play; sideloaded builds degrade silently.
+- **Language delivery**: language resources ship inside the App Bundle (AAB) and Google Play delivers only the languages relevant to each user ("deliver languages relevant to the user" is enabled in Play Console), so users never download extra language packs; on other stores (e.g. Xiaomi) the APK carries all 12 locales. New versions are distributed by each store — the app performs no in-app update check and needs no network at all.
+- **Store auto-publish**: releases are pushed to the Xiaomi app store automatically by GitHub Actions via the official auto-publish API (`/dev/push`, synchroType=1); the update prompt on users' phones is handled entirely by the store app (zero-network on our side).
 - **Publishing tips**: when publishing the AAB in Play Console, tick "deliver only languages relevant to the user" to enable per-language delivery; keep `android:supportsRtl="true"` in the Manifest so Arabic renders right-to-left correctly.
 
 ## Requirements
@@ -138,8 +138,6 @@ app/src/main/java/com/ucdaily/
 ├── MainActivity.kt       # Entry: bottom tab layout, camera/gallery launchers, global panel layer, in-app update UI
 ├── MedReminder.kt        # Med reminders: post/cancel system notification + alarm scheduling + alarm/boot receivers (works in background)
 ├── MedReminderService.kt # Med-reminder service (coroutine scope for reminder sync)
-├── play/
-│   └── AppUpdate.kt      # Google Play Core in-app update (Flexible): check / download / restart
 ├── ui/
 │   ├── MealLogViewModel.kt      # ViewModel: state management (single MealUiState), drafts, data operations
 │   ├── HomeScreen.kt            # Home tab: welcome card (med bell), calendar (week / full month), daily stats, today's records

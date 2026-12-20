@@ -3,6 +3,7 @@ package com.ucdaily
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -47,7 +48,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,7 +71,6 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.ucdaily.data.RestoreImporter
-import com.ucdaily.play.AppUpdateController
 import com.ucdaily.ui.DailyManagementScreen
 import com.ucdaily.ui.FontScaledContent
 import com.ucdaily.ui.HomeScreen
@@ -99,7 +98,6 @@ import com.ucdaily.ui.RecordOverlays
 import com.ucdaily.ui.ToleranceQuickScreen
 import com.ucdaily.ui.ToleranceScreen
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -114,9 +112,6 @@ private sealed interface RestoreUi {
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MealLogViewModel by viewModels()
-
-    /** Google Play Core 应用内更新控制器（多国语言版本随 AAB 通过 Play 分发） */
-    private val appUpdate = AppUpdateController(this)
 
     /** 按"我的 → 语言"所选语言应用资源（默认跟随系统） */
     override fun attachBaseContext(newBase: Context) {
@@ -182,7 +177,7 @@ class MainActivity : ComponentActivity() {
     private var postConsentStartupDone = false
 
     /** 隐私政策"同意并继续"之后解锁的启动动作：
-     *  Android 13+ 通知权限请求 + Google Play Core 静默检查更新 */
+     *  Android 13+ 通知权限请求（本应用零网络：不做任何应用内更新检查） */
     private fun startAfterPrivacyConsent() {
         if (postConsentStartupDone) return
         postConsentStartupDone = true
@@ -193,12 +188,29 @@ class MainActivity : ComponentActivity() {
         ) {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
-        // 应用启动时静默检查 Google Play Core 更新（每次进程生命周期一次；
-        // 侧载版本检查失败会静默降级，不打扰用户）
-        lifecycleScope.launch {
-            delay(1500)
-            appUpdate.checkForUpdates()
+    }
+
+    /**
+     * "我的 → 设置 → 软件更新"入口：通过安卓原生 market 协议跳转应用商店详情页
+     * （小米《应用商店自更新技术指引》要求的协议与两个 flag）。
+     * 仅发送 Intent，不需要本应用任何网络权限——联网与"是否有新版"判定由商店完成；
+     * 有新版时商店页显示"更新"，无新版显示"打开"。
+     * 商店不响应 market:// 时依次回退：小米商店网页版 → GitHub Release。
+     */
+    private fun openStoreDetails() {
+        val pkg = packageName
+        fun tryView(data: String): Boolean = try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(data))
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            startActivity(intent)
+            true
+        } catch (e: Exception) {
+            false
         }
+        if (!tryView("market://details?id=$pkg"))
+            if (!tryView("https://app.xiaomi.com/details?id=$pkg"))
+                tryView("https://github.com/hualayn/uc-daily/releases/latest")
     }
 
     /** 读取所选 CSV 并交给 ViewModel 解析入库，完成后弹出结果 */
@@ -377,68 +389,6 @@ class MainActivity : ComponentActivity() {
                             dismissLabel = stringResource(R.string.common_cancel),
                             onDismiss = { showExitDialog = false }
                         )
-                    }
-
-                    // Google Play Core 应用内更新：检查失败 / 已是最新（手动检查时提示）
-                    val updateUi by appUpdate.ui.collectAsState()
-                    var manualUpdate by remember { mutableStateOf(false) }
-                    LaunchedEffect(updateUi) {
-                        when (val u = updateUi) {
-                            is AppUpdateController.Ui.Failed -> {
-                                if (u.manual) {
-                                    Toast.makeText(this@MainActivity, R.string.update_check_failed, Toast.LENGTH_SHORT).show()
-                                }
-                                manualUpdate = false
-                                appUpdate.dismiss()
-                            }
-                            is AppUpdateController.Ui.UpToDate -> {
-                                if (manualUpdate) {
-                                    Toast.makeText(this@MainActivity, R.string.update_up_to_date, Toast.LENGTH_SHORT).show()
-                                }
-                                manualUpdate = false
-                                appUpdate.dismiss()
-                            }
-                            else -> Unit
-                        }
-                    }
-                    when (updateUi) {
-                        is AppUpdateController.Ui.Available -> AlertDialog(
-                            onDismissRequest = { appUpdate.dismiss() },
-                            title = { Text(stringResource(R.string.update_dialog_title)) },
-                            text = { Text(stringResource(R.string.update_dialog_message)) },
-                            confirmButton = {
-                                TextButton(onClick = { appUpdate.startUpdate() }) {
-                                    Text(stringResource(R.string.update_now))
-                                }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { appUpdate.dismiss() }) {
-                                    Text(stringResource(R.string.common_later))
-                                }
-                            }
-                        )
-                        is AppUpdateController.Ui.Downloading -> AlertDialog(
-                            onDismissRequest = {},
-                            title = { Text(stringResource(R.string.update_download_title)) },
-                            text = { Text(stringResource(R.string.update_download_message)) },
-                            confirmButton = {}
-                        )
-                        is AppUpdateController.Ui.Ready -> AlertDialog(
-                            onDismissRequest = { appUpdate.dismiss() },
-                            title = { Text(stringResource(R.string.update_ready_title)) },
-                            text = { Text(stringResource(R.string.update_ready_message)) },
-                            confirmButton = {
-                                TextButton(onClick = { appUpdate.completeUpdate() }) {
-                                    Text(stringResource(R.string.update_restart))
-                                }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { appUpdate.dismiss() }) {
-                                    Text(stringResource(R.string.common_later))
-                                }
-                            }
-                        )
-                        else -> Unit
                     }
 
                     // 恢复记录结果对话框
@@ -681,11 +631,8 @@ class MainActivity : ComponentActivity() {
                                 viewModel.setLanguage(it)
                                 recreate()
                             },
-                            // 手动检查更新（Google Play Core）
-                            onCheckUpdate = {
-                                manualUpdate = true
-                                appUpdate.checkForUpdates(manual = true)
-                            },
+                            // 软件更新：直接跳转应用商店详情页（market://，零网络权限）
+                            onCheckUpdate = { openStoreDetails() },
                             onBack = { showSettings = false }
                         )
                     }

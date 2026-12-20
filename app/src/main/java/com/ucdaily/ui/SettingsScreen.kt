@@ -124,7 +124,7 @@ fun SettingsScreen(
                         onClick = { showLanguageDialog = true }
                     )
                     SettingsDivider()
-                    // 软件更新（Google Play Core 应用内更新）
+                    // 软件更新（market:// 跳转应用商店详情页，应用零网络）
                     MenuItemRow(
                         icon = Icons.Filled.SystemUpdateAlt,
                         iconBg = p.primarySoft,
