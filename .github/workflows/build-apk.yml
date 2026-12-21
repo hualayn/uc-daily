@@ -17,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 配置 JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -80,7 +80,7 @@ jobs:
         run: cp app/build/outputs/apk/release/app-release.apk uc-daily.apk
 
       - name: 上传到 Actions 工件
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: uc-daily-apk
           path: uc-daily.apk
@@ -89,7 +89,7 @@ jobs:
       # 仅 tag 触发时创建/更新 GitHub Release（README 下载链接指向 releases/latest）
       - name: 附加到 GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: uc-daily.apk
           generate_release_notes: true
